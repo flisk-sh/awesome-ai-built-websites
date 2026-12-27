@@ -22,7 +22,10 @@
   var trayN = document.getElementById("tray-n");
   var dialog = document.getElementById("compare");
   var body = document.getElementById("compare-body");
-  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll("button.chip"));
+  var kindLinks = Array.prototype.slice.call(document.querySelectorAll("[data-kind-link]"));
+  var own = document.querySelector("[data-kind-link][aria-current]");
+  var ownKind = own ? own.dataset.kindLink : "";
 
   var state = { q: "", made: [], kind: "", site: false, dev: "", sort: "views", pick: [] };
   // The device filter starts on the visitor's own device: phones and tablets (a touch screen as the main
@@ -58,6 +61,15 @@
     if (state.pick.length) p.set("pick", state.pick.join(","));
     var s = p.toString();
     history.replaceState(null, "", s ? "?" + s : location.pathname);
+    // Another page keeps the other filters. Picks go along to the whole list, which has every row, and to no other kind.
+    p.delete("kind");
+    var toAll = p.toString();
+    p.delete("pick");
+    var toKind = p.toString();
+    kindLinks.forEach(function (a) {
+      var keep = a.dataset.kindLink ? toKind : toAll;
+      a.href = a.pathname + (keep ? "?" + keep : "");
+    });
   }
 
   function matches(tr) {
@@ -108,6 +120,11 @@
       if (g === "dev") on = state.dev === v;
       c.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    // An old link such as ?kind=games filters the whole list: show that kind as the chosen one.
+    kindLinks.forEach(function (a) {
+      var on = state.kind ? a.dataset.kindLink === state.kind : a.dataset.kindLink === ownKind;
+      if (on) a.setAttribute("aria-current", state.kind ? "true" : "page"); else a.removeAttribute("aria-current");
+    });
     if (q.value !== state.q) q.value = state.q;
     sort.value = state.sort;
     renderPicks();
@@ -154,7 +171,7 @@
   });
   sort.addEventListener("change", function () { state.sort = sort.value; apply(); });
   document.getElementById("clear-filters").addEventListener("click", function () {
-    state.q = ""; state.made = []; state.kind = ""; state.site = false; state.dev = ""; devFromUrl = false; apply(); q.focus();
+    state.q = ""; state.made = []; state.kind = ""; state.site = false; state.dev = ""; devFromUrl = true; apply(); q.focus();
   });
 
   tbody.addEventListener("change", function (e) {

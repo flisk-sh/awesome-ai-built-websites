@@ -2,7 +2,7 @@
 
 A list of live sites made with AI models, at [websites.flisk.si](https://websites.flisk.si). Each site links the post where its author says which model built it, with the views and likes that post got.
 
-It lists the 108 live links people posted for OpenAI GPT-6.3 Astra, and 24 for Anthropic Claude Opus 5.6. Filter by model, by kind, by device or to real websites only, search, sort, and pick up to four sites to compare side by side. A filtered view is a link you can share, for example `?made=gpt-6.3-astra&websites=1`.
+It lists the 108 live links people posted for OpenAI GPT-6.3 Astra, and 24 for Anthropic Claude Opus 5.6. Filter by model, by kind, by device or to real websites only, search, sort, and pick up to four sites to compare side by side. A filtered view is a link you can share, for example `?made=gpt-6.3-astra&websites=1`. Kinds with five or more sites have their own page, such as [/games/](https://websites.flisk.si/games/): give a kind a `path`, `title` and `about` in `data/catalog.json` ([why](docs/adr/0001-every-kind-of-site-has-its-own-page.md)).
 
 It is made like [cmd.flisk.si](https://cmd.flisk.si): one table, one toolbar, light and dark, and a card per site on a phone.
 
