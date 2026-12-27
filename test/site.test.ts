@@ -210,3 +210,45 @@ describe("typeface", () => {
     expect(page(sites, catalog)).toMatch(/Flisk Sans loads from GitHub[^<]*IP address/);
   });
 });
+
+describe("a page for each kind (docs/adr/0001)", () => {
+  const paged = catalog.kinds.filter((k) => k.path);
+  const rows = (html: string) => (html.match(/<tr id="/g) ?? []).length;
+
+  test("it has only the sites of that kind, its own title and its own address", () => {
+    expect(paged.length).toBeGreaterThan(3);
+    for (const k of paged) {
+      const html = page(sites, catalog, k);
+      const n = sites.filter((s) => s.kind === k.id).length;
+      expect([k.id, n >= 5, rows(html)]).toEqual([k.id, true, n]);
+      expect(html).toContain(`<h1>${esc(k.title!)}</h1>`);
+      expect(html).toContain(`<link rel="canonical" href="https://websites.flisk.si/${k.path}/">`);
+      expect(html).toContain(`<a class="chip" href="/${k.path}/" data-kind-link="${k.id}" aria-current="page">`);
+      expect(html).not.toContain("—");
+    }
+  });
+
+  test("every page links to every kind and to the whole list", () => {
+    for (const html of [page(sites, catalog), ...paged.map((k) => page(sites, catalog, k))]) {
+      for (const p of ["/", ...paged.map((k) => `/${k.path}/`)]) expect(html).toContain(`<a class="chip" href="${p}"`);
+    }
+  });
+
+  test("the build writes the pages and names them in the sitemap and llms.txt", () => {
+    const out = mkdtempSync(join(tmpdir(), "websites-")) + "/";
+    try {
+      build(out);
+      for (const k of paged) {
+        expect(readFileSync(`${out}${k.path}/index.html`, "utf8")).toContain(k.title!);
+        for (const f of ["sitemap.xml", "llms.txt"]) expect(readFileSync(out + f, "utf8")).toContain(`https://websites.flisk.si/${k.path}/`);
+      }
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  test("a kind with too few sites stays a filter of the whole list", () => {
+    const small = catalog.kinds.filter((k) => !k.path && sites.some((s) => s.kind === k.id));
+    for (const k of small) expect(page(sites, catalog)).toContain(`data-group="kind" data-value="${k.id}"`);
+  });
+});

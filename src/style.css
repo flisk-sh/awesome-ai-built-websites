@@ -132,8 +132,9 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .chip .n { color: var(--faint); font-family: var(--font-mono); font-size: 0.75rem; margin-left: 0.15rem; }
 .chip:hover { border-color: var(--line-strong); }
-.chip[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent-line); color: var(--accent-text); }
-.chip[aria-pressed="true"] .n { color: var(--accent-text); }
+a.chip { text-decoration: none; }
+.chip[aria-pressed="true"], .chip[aria-current] { background: var(--accent-tint); border-color: var(--accent-line); color: var(--accent-text); }
+.chip[aria-pressed="true"] .n, .chip[aria-current] .n { color: var(--accent-text); }
 
 .count { margin: 1rem 0 0.5rem; color: var(--faint); font-size: 0.8125rem; }
 
@@ -188,6 +189,9 @@ a:hover { text-decoration-thickness: 2px; }
 .empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
 
 /* About */
+.more { padding: 2.5rem 0 0; }
+.more h2 { font-size: 1.25rem; margin-bottom: 0.8rem; }
+.more .group { flex-wrap: wrap; }
 .about { max-width: 46rem; padding: 3rem 0 2rem; }
 .about h2 { font-size: 1.25rem; margin-bottom: 0.6rem; }
 .about p { color: var(--muted); margin: 0 0 0.75rem; }

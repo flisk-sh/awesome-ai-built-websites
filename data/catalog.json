@@ -16,12 +16,12 @@
     }
   ],
   "kinds": [
-    { "id": "games", "name": "Games" },
-    { "id": "3d", "name": "3D" },
-    { "id": "av", "name": "Video and sound" },
-    { "id": "compare", "name": "Model tests" },
-    { "id": "ui", "name": "Interfaces" },
-    { "id": "visuals", "name": "Visuals" },
+    { "id": "games", "name": "Games", "path": "games", "title": "Games made with AI models", "about": "Browser games that people made with an AI model. Each one opens on Flisk Games, ready to play." },
+    { "id": "3d", "name": "3D", "path": "3d", "title": "3D scenes made with AI models", "about": "Cities, landscapes and simulations in 3D that people made with an AI model." },
+    { "id": "av", "name": "Video and sound", "path": "video-and-sound", "title": "Video and sound made with AI models", "about": "Animations, short films and music that people made with an AI model." },
+    { "id": "compare", "name": "Model tests", "path": "model-tests", "title": "AI models tested on the same task", "about": "The same prompt given to different AI models, with the results to look at yourself." },
+    { "id": "ui", "name": "Interfaces", "path": "interfaces", "title": "Interfaces made with AI models", "about": "Websites, tools and page designs that people made with an AI model." },
+    { "id": "visuals", "name": "Visuals", "path": "visuals", "title": "Visuals made with AI models", "about": "Maps, drawings and moving pictures that people made with an AI model." },
     { "id": "agents", "name": "Agents" },
     { "id": "engineering", "name": "Engineering" },
     { "id": "more", "name": "More" }
