@@ -252,3 +252,61 @@ describe("a page for each kind (docs/adr/0001)", () => {
     for (const k of small) expect(page(sites, catalog)).toContain(`data-group="kind" data-value="${k.id}"`);
   });
 });
+
+describe("Chinese (docs/adr/0002)", () => {
+  const paged = catalog.kinds.filter((k) => k.path);
+  const zh = JSON.parse(readFileSync(new URL("../data/zh.json", import.meta.url), "utf8"));
+  const HAN = /[\u4e00-\u9fff]/;
+
+  test("every page names itself, its other language and English as the default", () => {
+    for (const k of [undefined, ...paged]) {
+      const p = k ? `${k.path}/` : "";
+      for (const lang of ["en", "zh"] as const) {
+        const html = page(sites, catalog, k, lang);
+        const base = lang === "zh" ? "zh/" : "";
+        expect(html).toContain(`<link rel="canonical" href="https://websites.flisk.si/${base}${p}">`);
+        expect(html).toContain(`<link rel="alternate" hreflang="en" href="https://websites.flisk.si/${p}">`);
+        expect(html).toContain(`<link rel="alternate" hreflang="zh" href="https://websites.flisk.si/zh/${p}">`);
+        expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="https://websites.flisk.si/${p}">`);
+      }
+      expect(page(sites, catalog, k)).toContain(`<a id="lang" href="/zh/${p}"`);
+      expect(page(sites, catalog, k, "zh")).toContain(`<a id="lang" href="/${p}"`);
+    }
+  });
+
+  test("the Chinese page has every site, links to Chinese pages, and is marked as Chinese", () => {
+    const html = page(sites, catalog, undefined, "zh");
+    expect(html).toContain('<html lang="zh-Hans">');
+    for (const s of sites) expect(html).toContain(`<tr id="${esc(s.id)}"`);
+    for (const k of paged) expect(html).toContain(`<a class="chip" href="/zh/${k.path}/"`);
+    expect(html).not.toContain("—");
+  });
+
+  test("translations belong to a site or kind in the list and are in Chinese", () => {
+    const ids = new Set(sites.map((s) => s.id));
+    for (const [id, t] of Object.entries<{ title: string; what: string }>(zh.sites)) {
+      expect([id, ids.has(id), HAN.test(t.title + t.what)]).toEqual([id, true, true]);
+    }
+    for (const k of catalog.kinds) expect(zh.kinds[k.id]?.name).toBeTruthy();
+    for (const k of paged) expect([HAN.test(zh.kinds[k.id].title), HAN.test(zh.kinds[k.id].about)]).toEqual([true, true]);
+  });
+
+  test("a new site with no translation yet shows in English and is marked as English", () => {
+    const html = page([{ ...sites[0], id: "not-translated" }], catalog, undefined, "zh");
+    expect(html).toContain(`rel="noopener" lang="en">${esc(sites[0].title)}</a>`);
+  });
+
+  test("the build writes the Chinese pages and puts them in the sitemap", () => {
+    const out = mkdtempSync(join(tmpdir(), "websites-")) + "/";
+    try {
+      build(out);
+      for (const p of ["", ...paged.map((k) => `${k.path}/`)]) {
+        expect(readFileSync(`${out}zh/${p}index.html`, "utf8")).toContain('lang="zh-Hans"');
+        expect(readFileSync(out + "sitemap.xml", "utf8")).toContain(`<loc>https://websites.flisk.si/zh/${p}</loc>`);
+      }
+      expect(readFileSync(out + "zh/404.html", "utf8")).toContain('href="/zh/"');
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+});

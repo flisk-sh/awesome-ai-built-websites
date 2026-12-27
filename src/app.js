@@ -4,6 +4,17 @@
   "use strict";
 
   var MAX_PICKS = 4;
+  // The words this script writes. The page itself is translated when it is built (scripts/words.ts).
+  var ZH = {
+    "Address": "网址", "Kind": "类别", "Works on": "适用设备", "Made with": "所用模型", "By": "作者",
+    "Views": "浏览量", "Likes": "点赞", "Posted": "发布日期", "What it is": "简介",
+    ", website": "，完整网站", ", ": "、",
+    "Desktop only": "仅限电脑", "Phone, tablet and desktop": "手机、平板和电脑", "Not checked": "未检查",
+    "Play on games.flisk.si": "在 games.flisk.si 上玩", "Open site": "打开网站", "Loading...": "正在加载…",
+    "Could not load the list. Check your connection and try again.": "无法加载列表。请检查网络连接后重试。"
+  };
+  var zh = document.documentElement.lang.slice(0, 2) === "zh";
+  function t(s) { return (zh && ZH[s]) || s; }
   var tbody = document.getElementById("rows");
   if (!tbody) return;
   var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
@@ -25,6 +36,7 @@
   var chips = Array.prototype.slice.call(document.querySelectorAll("button.chip"));
   var kindLinks = Array.prototype.slice.call(document.querySelectorAll("[data-kind-link]"));
   var own = document.querySelector("[data-kind-link][aria-current]");
+  var langLink = document.getElementById("lang");
   var ownKind = own ? own.dataset.kindLink : "";
 
   var state = { q: "", made: [], kind: "", site: false, dev: "", sort: "views", pick: [] };
@@ -61,6 +73,13 @@
     if (state.pick.length) p.set("pick", state.pick.join(","));
     var s = p.toString();
     history.replaceState(null, "", s ? "?" + s : location.pathname);
+    // The other language keeps the view, but not the search: its words are in this language.
+    if (langLink) {
+      p.delete("q");
+      var toLang = p.toString();
+      langLink.href = langLink.pathname + (toLang ? "?" + toLang : "");
+      if (state.q) p.set("q", state.q);
+    }
     // Another page keeps the other filters. Picks go along to the whole list, which has every row, and to no other kind.
     p.delete("kind");
     var toAll = p.toString();
@@ -108,7 +127,9 @@
       frag.appendChild(tr);
     });
     tbody.appendChild(frag);
-    count.textContent = shown === rows.length ? rows.length + " sites" : shown + " of " + rows.length + " sites";
+    count.textContent = zh
+      ? (shown === rows.length ? rows.length + " 个网站" : "共 " + rows.length + " 个网站，显示 " + shown + " 个")
+      : (shown === rows.length ? rows.length + " sites" : shown + " of " + rows.length + " sites");
     empty.hidden = shown > 0;
     document.querySelector(".table-wrap").hidden = shown === 0;
 
@@ -140,7 +161,8 @@
       box.disabled = !on && state.pick.length >= MAX_PICKS;
     });
     tray.hidden = state.pick.length === 0;
-    trayN.textContent = state.pick.length === 1
+    if (zh) trayN.textContent = "已选 " + state.pick.length + " 个" + (state.pick.length === 1 ? "，请再选一个" : state.pick.length >= MAX_PICKS ? "（已达上限）" : "");
+    else trayN.textContent = state.pick.length === 1
       ? "1 picked, pick one more"
       : state.pick.length + " picked" + (state.pick.length >= MAX_PICKS ? " (most)" : "");
     document.getElementById("open-compare").disabled = state.pick.length < 2;
@@ -208,13 +230,14 @@
     return el("a", { href: href, target: "_blank", rel: "noopener noreferrer" }, text);
   }
 
-  var nf = new Intl.NumberFormat("en");
+  var nf = new Intl.NumberFormat(zh ? "zh-CN" : "en");
 
   function renderCompare(d) {
     var picked = state.pick.map(function (id) {
       return d.sites.find(function (s) { return s.id === id; });
     }).filter(Boolean);
-    var kinds = {}; d.kinds.forEach(function (k) { kinds[k.id] = k.name; });
+    // Title, kind and description come from the row, which is in the language of the page.
+    var said = function (s, sel) { return document.getElementById(s.id).querySelector(sel).textContent; };
     var models = {}; d.models.forEach(function (m) { models[m.id] = m.maker + " " + m.name; });
     var best = function (f) { return Math.max.apply(null, picked.map(function (s) { return s[f] || 0; })); };
     var bestViews = best("views"), bestLikes = best("likes");
@@ -224,7 +247,7 @@
     hr.appendChild(el("th", { scope: "col" }, ""));
     picked.forEach(function (s) {
       var th = el("th", { scope: "col" });
-      th.appendChild(link(s.url, s.title));
+      th.appendChild(link(s.url, said(s, ".t")));
       hr.appendChild(th);
     });
     head.appendChild(hr);
@@ -237,21 +260,21 @@
       picked.forEach(function (s) { tr.appendChild(cell(s)); });
       tb.appendChild(tr);
     }
-    line("Address", function (s) { return el("td", { class: "num muted" }, new URL(s.url).host.replace(/^www\./, "")); });
-    line("Kind", function (s) { return el("td", null, (kinds[s.kind] || s.kind) + (s.website ? ", website" : "")); });
-    line("Works on", function (s) { return el("td", null, s.mobile === false ? "Desktop only" : s.mobile ? "Phone, tablet and desktop" : "Not checked"); });
-    line("Made with", function (s) { return el("td", null, s.made_with.map(function (m) { return models[m] || m; }).join(", ")); });
-    line("By", function (s) { var td = el("td"); td.appendChild(link(s.post, s.author)); return td; });
-    line("Views", function (s) {
+    line(t("Address"), function (s) { return el("td", { class: "num muted" }, new URL(s.url).host.replace(/^www\./, "")); });
+    line(t("Kind"), function (s) { return el("td", null, said(s, ".c-kind span") + (s.website ? t(", website") : "")); });
+    line(t("Works on"), function (s) { return el("td", null, t(s.mobile === false ? "Desktop only" : s.mobile ? "Phone, tablet and desktop" : "Not checked")); });
+    line(t("Made with"), function (s) { return el("td", null, s.made_with.map(function (m) { return models[m] || m; }).join(t(", "))); });
+    line(t("By"), function (s) { var td = el("td"); td.appendChild(link(s.post, s.author)); return td; });
+    line(t("Views"), function (s) {
       return el("td", { class: "num" + (picked.length > 1 && s.views === bestViews ? " best" : "") }, s.views == null ? "" : nf.format(s.views));
     });
-    line("Likes", function (s) {
+    line(t("Likes"), function (s) {
       return el("td", { class: "num" + (picked.length > 1 && s.likes === bestLikes ? " best" : "") }, s.likes == null ? "" : nf.format(s.likes));
     });
-    line("Posted", function (s) { return el("td", null, s.posted); });
-    line("What it is", function (s) { return el("td", { class: "muted" }, s.what); });
+    line(t("Posted"), function (s) { return el("td", null, s.posted); });
+    line(t("What it is"), function (s) { return el("td", { class: "muted" }, said(s, ".what")); });
     line("", function (s) {
-      var td = el("td"), a = s.games ? link("https://games.flisk.si/play/" + encodeURIComponent(s.id), "Play on games.flisk.si") : link(s.url, "Open site");
+      var td = el("td"), a = s.games ? link("https://games.flisk.si/play/" + encodeURIComponent(s.id), t("Play on games.flisk.si")) : link(s.url, t("Open site"));
       a.className = "btn";
       a.style.textDecoration = "none";
       a.style.display = "inline-block";
@@ -263,10 +286,10 @@
   }
 
   document.getElementById("open-compare").addEventListener("click", function () {
-    body.replaceChildren(el("p", { style: "padding:1rem" }, "Loading..."));
+    body.replaceChildren(el("p", { style: "padding:1rem" }, t("Loading...")));
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
     loadData().then(renderCompare).catch(function () {
-      body.replaceChildren(el("p", { style: "padding:1rem" }, "Could not load the list. Check your connection and try again."));
+      body.replaceChildren(el("p", { style: "padding:1rem" }, t("Could not load the list. Check your connection and try again.")));
     });
   });
   document.getElementById("close-compare").addEventListener("click", function () { dialog.close(); });

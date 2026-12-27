@@ -6,12 +6,15 @@ It lists the 108 live links people posted for OpenAI GPT-6.3 Astra, and 24 for A
 
 It is made like [cmd.flisk.si](https://cmd.flisk.si): one table, one toolbar, light and dark, and a card per site on a phone.
 
+Every page is also in Chinese under [/zh/](https://websites.flisk.si/zh/). English is the default, and nobody is sent to another language by themselves ([why](docs/adr/0002-chinese-under-zh.md)).
+
 ## Data
 
 | File | What it holds |
 | --- | --- |
 | `data/sites.json` | One object per site: `id`, `title`, `url`, `kind`, `website`, `made_with`, `author`, `post`, `posted`, `views`, `likes`, `what`, `source`; optional `preview` (the site's own `og:image`, loaded from its site, never copied) and `games` (listed on [games.flisk.si](https://games.flisk.si) as `/play/<id>`), and `mobile` (works on a phone or tablet; left out when not known) |
 | `data/catalog.json` | The models, the kinds and the source lists, with their licences |
+| `data/zh.json` | The kinds, and the `title` and `what` of each site by `id`, in Simplified Chinese |
 
 The links, views and likes come from [flowith-ai/awesome-gpt-6.3-astra](https://github.com/flowith-ai/awesome-gpt-6.3-astra) (CC0). Views and likes were read from X on 2026-12-14. The Claude Opus 5.6 sites were found by searching X on 2026-12-21, its release day, and their numbers were read that day. Cover pictures are not copied: they belong to the people who posted them.
 
@@ -30,7 +33,7 @@ bun scripts/check-mobile.ts --all    # every site again
 
 It marks a game or 3D scene desktop only when it reads the keyboard and has no touch controls. If it guesses wrong, set `mobile` by hand and add `"mobile_by_hand": true`, and the check leaves that site alone.
 
-To add a site by hand, add an object to `data/sites.json` with a link to the post where the author names the model.
+To add a site by hand, add an object to `data/sites.json` with a link to the post where the author names the model. Add its Chinese `title` and `what` to `data/zh.json` under the same `id`; until then the Chinese page shows the English, and the build says how many are missing. When you change an English text, change the Chinese too. The other words of the page are in `scripts/words.ts`, and those of the script in `src/app.js`.
 
 ## Build and test
 

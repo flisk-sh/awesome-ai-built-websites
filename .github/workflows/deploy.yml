@@ -21,6 +21,7 @@ jobs:
       url: https://websites.flisk.si
       checks: |
         / 200 Sites made with AI models
+        /zh/ 200 zh-Hans
         /sites.json 200 gpt-6.3-astra
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
