@@ -312,7 +312,7 @@ export function build(out = root + "dist/"): void {
   );
   writeFileSync(
     out + "llms.txt",
-    `# Websites\n\n> ${sites.length} live sites made with AI models, each with its author's post, views and likes.\n\n- Data as JSON: ${SITE_URL}/sites.json\n- In Chinese: ${SITE_URL}/zh/\n- Source list: ${catalog.sources[0].url} (${catalog.sources[0].licence})\n${kindPages.map((k) => `- ${k.name}: ${SITE_URL}/${k.path}/\n`).join("")}- Claude Opus 5.6 sites come from posts on X, linked next to each site.\n`,
+    `# Websites\n\n> ${sites.length} live sites made with AI models, each with its author's post, views and likes.\n\n- Data as JSON: ${SITE_URL}/sites.json\n- Description of the data, OpenAPI 3.1: ${SITE_URL}/openapi.json\n- In Chinese: ${SITE_URL}/zh/\n- Source list: ${catalog.sources[0].url} (${catalog.sources[0].licence})\n${kindPages.map((k) => `- ${k.name}: ${SITE_URL}/${k.path}/\n`).join("")}- Claude Opus 5.6 sites come from posts on X, linked next to each site.\n`,
   );
   const missing = sites.filter((s) => !zh.sites[s.id]).length;
   console.log(`built ${sites.length} sites into ${out}${missing ? `, ${missing} not yet in Chinese (data/zh.json)` : ""}`);
