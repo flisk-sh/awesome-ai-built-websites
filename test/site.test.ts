@@ -323,3 +323,13 @@ describe("Chinese (docs/adr/0002)", () => {
     }
   });
 });
+
+test("the front page names Flisk and has a share image of 1200x630, in both languages", () => {
+  for (const lang of ["en", "zh"] as const) {
+    const html = page(sites, catalog, undefined, lang);
+    expect(html).toMatch(/<title>[^<]*Flisk/);
+    expect(html).toContain('<meta property="og:image" content="https://websites.flisk.si/og.png">');
+  }
+  const png = readFileSync(new URL("../src/og.png", import.meta.url));
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});
