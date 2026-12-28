@@ -94,7 +94,7 @@ function row(s: Site & { english?: boolean }, c: Catalog, lang: Lang): string {
   // click anywhere on the row all go to its games.flisk.si page. games.flisk.si keeps the referrer.
   const open = s.games ? `${GAMES_URL}/play/${s.id}` : s.url;
   const rel = s.games ? "noopener" : "noopener noreferrer";
-  const prev = `<a class="prev" href="${esc(open)}" target="_blank" rel="${rel}" tabindex="-1" aria-hidden="true">${
+  const prev = `<a class="prev" href="${esc(open)}" target="_blank" rel="${rel}" data-flisk-event="open_site" tabindex="-1" aria-hidden="true">${
     s.preview
       ? `<img src="${esc(s.preview.replace(`${SITE_URL}/shots/`, "/shots/"))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="128" height="72">`
       : `<span class="blank">${w.noPicture}</span>`
@@ -103,7 +103,7 @@ function row(s: Site & { english?: boolean }, c: Catalog, lang: Lang): string {
   const models = s.made_with.map((m) => c.models.find((x) => x.id === m)?.name ?? m).join(", ");
   return `
 <tr id="${esc(s.id)}" data-kind="${esc(s.kind)}" data-site="${s.website ? 1 : 0}" data-mobile="${s.mobile === false ? 0 : 1}" data-made="${esc(s.made_with.join(" "))}" data-views="${s.views ?? 0}" data-likes="${s.likes ?? 0}" data-date="${esc(s.posted)}">
-  <td class="c-site">${prev}<a class="t" href="${esc(open)}" target="_blank" rel="${rel}"${en}>${esc(s.title)}</a><span class="host">${esc(host(s.url))}</span><span class="what"${en}>${esc(s.what)}</span>${s.games ? `<a class="play" href="${GAMES_URL}/play/${esc(s.id)}" target="_blank" rel="noopener" data-flisk-event="play_on_games">▶ ${w.play}</a>` : ""}</td>
+  <td class="c-site">${prev}<a class="t" href="${esc(open)}" target="_blank" rel="${rel}" data-flisk-event="open_site"${en}>${esc(s.title)}</a><span class="host">${esc(host(s.url))}</span><span class="what"${en}>${esc(s.what)}</span>${s.games ? `<a class="play" href="${GAMES_URL}/play/${esc(s.id)}" target="_blank" rel="noopener" data-flisk-event="play_on_games">▶ ${w.play}</a>` : ""}</td>
   <td class="c-kind"><span>${esc(kind)}</span>${s.website ? `<span class="tag">${w.website}</span>` : ""}${s.mobile === false ? `<span class="tag" title="${w.desktopOnlyWhy}">${w.desktopOnly}</span>` : ""}</td>
   <td class="c-made">${esc(models)}</td>
   <td class="c-by"><a href="${esc(s.post)}" target="_blank" rel="noopener noreferrer" title="${w.postOnX}">${esc(s.author)}</a></td>
