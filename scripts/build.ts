@@ -6,6 +6,7 @@
 // src/app.js then adds search, filters, sorting and the compare view.
 
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { allowed, readRules, type Rules } from "./gate";
 import { type Lang, WORDS } from "./words";
 
 export type Site = {
@@ -288,8 +289,9 @@ ${alternates(path).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" hr
 `;
 }
 
-export function build(out = root + "dist/"): void {
-  const { sites, catalog } = load();
+export function build(out = root + "dist/", rules?: Rules): void {
+  const { sites: all, catalog } = load();
+  const sites = allowed(all, rules);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   cpSync(root + "src/", out, { recursive: true });
@@ -321,4 +323,4 @@ export function build(out = root + "dist/"): void {
   console.log(`built ${sites.length} sites into ${out}${missing ? `, ${missing} not yet in Chinese (data/zh.json)` : ""}`);
 }
 
-if (import.meta.main) build();
+if (import.meta.main) build(undefined, await readRules());

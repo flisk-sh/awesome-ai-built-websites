@@ -6,6 +6,9 @@ name: Deploy
 on:
   push:
     branches: [main]
+  # Once a day, so that a site blocked for all of Flisk leaves this list too (scripts/gate.ts)
+  schedule:
+    - cron: "41 5 * * *"
   workflow_dispatch:
   # flisk-sh/secrets starts this after it stores a new token (ADR-0028)
   repository_dispatch:
