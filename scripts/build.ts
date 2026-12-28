@@ -168,7 +168,7 @@ export function page(allSites: Site[], c0: Catalog, kind?: Kind, lang: Lang = "e
   const nSites = sites.filter((s) => s.website).length;
   const nMobile = sites.filter((s) => s.mobile !== false).length;
   const address = SITE_URL + w.base + path;
-  const title = here ? `${here.title} | Websites` : w.docTitle;
+  const title = here ? `${here.title} | Flisk Websites` : w.docTitle;
   const desc = here ? w.kindDesc(here.about!, sites.length) : w.desc(sites.length, `${astra.maker} ${astra.name}`, `${opus.maker} ${opus.name}`);
   const modelLink = (m: Catalog["models"][number]) => `<a href="${esc(m.page)}" rel="noopener">${esc(m.maker)} ${esc(m.name)}</a>`;
   const sourceLink = `<a href="${esc(src.url)}" rel="noopener">${esc(src.name)}</a>`;
@@ -187,7 +187,10 @@ ${alternates(path).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" hr
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${address}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${SITE_URL}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0e" media="(prefers-color-scheme: dark)">
