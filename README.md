@@ -16,7 +16,7 @@ Every page is also in Chinese under [/zh/](https://websites.flisk.si/zh/). Engli
 | `data/catalog.json` | The models, the kinds and the source lists, with their licences |
 | `data/zh.json` | The kinds, and the `title` and `what` of each site by `id`, in Simplified Chinese |
 
-The links, views and likes come from [flowith-ai/awesome-gpt-6.3-astra](https://github.com/flowith-ai/awesome-gpt-6.3-astra) (CC0). Views and likes were read from X on 2026-12-14. The Claude Opus 5.6 sites were found by searching X on 2026-12-21, its release day, and their numbers were read that day. Cover pictures are not copied: they belong to the people who posted them.
+The links, views and likes come from [flowith-ai/awesome-gpt-6.3-astra](https://github.com/flowith-ai/awesome-gpt-6.3-astra) (CC0). Views and likes were read from X on 2026-12-14. The Claude Opus 5.6 sites were found by searching X on 2026-12-21, its release day, and their numbers were read that day. Cover pictures are not copied: they belong to the people who posted them. A row shows the site's own share picture, loaded from its site, and where that is missing or broken, a picture we took of the site ([why](docs/adr/0003-our-own-pictures-of-sites.md)).
 
 To refresh the list from a new export:
 
@@ -34,6 +34,13 @@ bun scripts/check-mobile.ts --all    # every site again
 It marks a game or 3D scene desktop only when it reads the keyboard and has no touch controls. If it guesses wrong, set `mobile` by hand and add `"mobile_by_hand": true`, and the check leaves that site alone.
 
 To add a site by hand, add an object to `data/sites.json` with a link to the post where the author names the model. Add its Chinese `title` and `what` to `data/zh.json` under the same `id`; until then the Chinese page shows the English, and the build says how many are missing. When you change an English text, change the Chinese too. The other words of the page are in `scripts/words.ts`, and those of the script in `src/app.js`.
+
+Where a new site has no share picture, take one (it opens the site in a browser), look at it, and commit it:
+
+```bash
+npm i --no-save playwright && npx playwright install chromium
+node scripts/shoot-previews.ts   # writes src/shots/<id>.jpg
+```
 
 ## Build and test
 

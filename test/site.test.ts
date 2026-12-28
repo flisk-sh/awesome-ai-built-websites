@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { build, esc, load, page } from "../scripts/build";
@@ -159,13 +159,26 @@ describe("device filter", () => {
   });
 });
 
-test("every site has a preview: its own picture, or a title card like games.flisk.si", () => {
+test("every site has its picture, or says that there is none (docs/adr/0003)", () => {
   const html = page(sites, catalog);
   for (const s of sites) {
     const row = html.match(new RegExp(`<tr id="${esc(s.id)}"[\\s\\S]*?</tr>`))![0];
     expect(row).toContain('class="prev"');
-    if (!s.preview) expect(row).toContain(`<span class="blank">${esc(s.title)}</span>`);
+    if (!s.preview) expect(row).toContain('<span class="blank">No picture</span>');
     else expect(row).not.toContain('class="blank"');
+  }
+});
+
+test("our own pictures belong to a site, are served from here, and are named in full in the open data", () => {
+  const ids = new Set(sites.map((s) => s.id));
+  const files = readdirSync(new URL("../src/shots", import.meta.url));
+  expect(files.length).toBeGreaterThan(0);
+  const html = page(sites, catalog);
+  for (const f of files) {
+    const id = f.replace(/\.jpg$/, "");
+    expect([f, ids.has(id)]).toEqual([f, true]);
+    expect(sites.find((s) => s.id === id)!.preview).toBe(`https://websites.flisk.si/shots/${f}`);
+    expect(html).toContain(`src="/shots/${f}"`);
   }
 });
 
