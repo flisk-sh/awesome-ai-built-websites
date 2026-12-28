@@ -194,11 +194,11 @@ test("a game on games.flisk.si never links to its own site: title, picture and r
   for (const s of sites.filter((x) => x.games)) {
     const row = html.match(new RegExp(`<tr id="${esc(s.id)}"[\\s\\S]*?</tr>`))![0];
     expect(row).not.toContain(`href="${esc(s.url)}"`);
-    expect(row).toContain(`<a class="t" href="https://games.flisk.si/play/${s.id}" target="_blank" rel="noopener">`);
+    expect(row).toContain(`<a class="t" href="https://games.flisk.si/play/${s.id}" target="_blank" rel="noopener" data-flisk-event="open_site">`);
     expect(row).toContain(`<a class="prev" href="https://games.flisk.si/play/${s.id}"`);
   }
   const other = sites.find((x) => !x.games)!;
-  expect(html).toContain(`<a class="t" href="${esc(other.url)}" target="_blank" rel="noopener noreferrer">`);
+  expect(html).toContain(`<a class="t" href="${esc(other.url)}" target="_blank" rel="noopener noreferrer" data-flisk-event="open_site">`);
 });
 
 describe("typeface", () => {
@@ -306,7 +306,7 @@ describe("Chinese (docs/adr/0002)", () => {
 
   test("a new site with no translation yet shows in English and is marked as English", () => {
     const html = page([{ ...sites[0], id: "not-translated" }], catalog, undefined, "zh");
-    expect(html).toContain(`rel="noopener" lang="en">${esc(sites[0].title)}</a>`);
+    expect(html).toContain(`rel="noopener" data-flisk-event="open_site" lang="en">${esc(sites[0].title)}</a>`);
   });
 
   test("the build writes the Chinese pages and puts them in the sitemap", () => {
