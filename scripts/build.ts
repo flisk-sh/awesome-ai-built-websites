@@ -226,7 +226,7 @@ ${alternates(path).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" hr
 
   <div class="toolbar" role="search">
     <label class="sr" for="q">${w.search}</label>
-    <input id="q" type="search" placeholder="${w.searchHint}" autocomplete="off" spellcheck="false">
+    <input id="q" type="search" autofocus placeholder="${w.searchHint}" autocomplete="off" spellcheck="false">
     <label class="sort"><span class="sr">${w.sortBy}</span>
       <select id="sort">
         <option value="views">${w.mostViewed}</option>
