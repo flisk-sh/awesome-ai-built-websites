@@ -17,23 +17,23 @@
   function t(s) { return (zh && ZH[s]) || s; }
   var tbody = document.getElementById("rows");
   if (!tbody) return;
-  var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+  var rows = Array.prototype.slice.call(tbody.querySelectorAll(".row"));
   // The text a search looks in: title, address, what it is, kind, model and author.
   var text = {};
   rows.forEach(function (tr) {
-    text[tr.id] = [".c-site", ".c-kind", ".c-made", ".c-by"].map(function (sel) {
-      return tr.querySelector(sel).textContent;
+    text[tr.id] = Array.prototype.map.call(tr.querySelectorAll(".t, .host, .what, .play, .c-kind, .tag, .c-made, .c-by"), function (n) {
+      return n.textContent;
     }).join(" ").toLowerCase();
   });
   var q = document.getElementById("q");
-  var sort = document.getElementById("sort");
+  var sorts = Array.prototype.slice.call(document.querySelectorAll("[data-sort]"));
   var count = document.getElementById("count");
   var empty = document.getElementById("empty");
   var tray = document.getElementById("tray");
   var trayN = document.getElementById("tray-n");
   var dialog = document.getElementById("compare");
   var body = document.getElementById("compare-body");
-  var chips = Array.prototype.slice.call(document.querySelectorAll("button.chip"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll("button[data-group]"));
   var kindLinks = Array.prototype.slice.call(document.querySelectorAll("[data-kind-link]"));
   var own = document.querySelector("[data-kind-link][aria-current]");
   var langLink = document.getElementById("lang");
@@ -123,7 +123,7 @@
     sorted.forEach(function (tr) {
       var ok = matches(tr);
       tr.hidden = !ok;
-      if (ok) shown++;
+      if (ok) tr.querySelector(".n").textContent = ++shown;
       frag.appendChild(tr);
     });
     tbody.appendChild(frag);
@@ -131,7 +131,7 @@
       ? (shown === rows.length ? rows.length + " 个网站" : "共 " + rows.length + " 个网站，显示 " + shown + " 个")
       : (shown === rows.length ? rows.length + " sites" : shown + " of " + rows.length + " sites");
     empty.hidden = shown > 0;
-    document.querySelector(".table-wrap").hidden = shown === 0;
+    tbody.hidden = shown === 0;
 
     chips.forEach(function (c) {
       var g = c.dataset.group, v = c.dataset.value, on = false;
@@ -147,7 +147,7 @@
       if (on) a.setAttribute("aria-current", state.kind ? "true" : "page"); else a.removeAttribute("aria-current");
     });
     if (q.value !== state.q) q.value = state.q;
-    sort.value = state.sort;
+    sorts.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.sort === state.sort ? "true" : "false"); });
     renderPicks();
     writeUrl();
   }
@@ -191,7 +191,8 @@
     clearTimeout(typing);
     typing = setTimeout(function () { state.q = q.value.trim(); apply(); }, 120);
   });
-  sort.addEventListener("change", function () { state.sort = sort.value; apply(); });
+  q.form.addEventListener("submit", function (e) { e.preventDefault(); });
+  sorts.forEach(function (b) { b.addEventListener("click", function () { state.sort = b.dataset.sort; apply(); }); });
   document.getElementById("clear-filters").addEventListener("click", function () {
     state.q = ""; state.made = []; state.kind = ""; state.site = false; state.dev = ""; devFromUrl = true; apply(); q.focus();
   });
@@ -261,7 +262,7 @@
       tb.appendChild(tr);
     }
     line(t("Address"), function (s) { return el("td", { class: "num muted" }, new URL(s.url).host.replace(/^www\./, "")); });
-    line(t("Kind"), function (s) { return el("td", null, said(s, ".c-kind span") + (s.website ? t(", website") : "")); });
+    line(t("Kind"), function (s) { return el("td", null, said(s, ".c-kind") + (s.website ? t(", website") : "")); });
     line(t("Works on"), function (s) { return el("td", null, t(s.mobile === false ? "Desktop only" : s.mobile ? "Phone, tablet and desktop" : "Not checked")); });
     line(t("Made with"), function (s) { return el("td", null, s.made_with.map(function (m) { return models[m] || m; }).join(t(", "))); });
     line(t("By"), function (s) { var td = el("td"); td.appendChild(link(s.post, s.author)); return td; });
@@ -294,17 +295,6 @@
   });
   document.getElementById("close-compare").addEventListener("click", function () { dialog.close(); });
   dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); });
-
-  // Theme toggle, the same as cmd.flisk.si.
-  var toggle = document.getElementById("theme-toggle");
-  if (toggle) toggle.addEventListener("click", function () {
-    var root = document.documentElement;
-    var cur = root.getAttribute("data-theme") ||
-      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    var next = cur === "dark" ? "light" : "dark";
-    root.setAttribute("data-theme", next);
-    try { localStorage.setItem("theme", next); } catch (e) {}
-  });
 
   apply();
 })();

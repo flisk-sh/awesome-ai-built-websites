@@ -4,7 +4,7 @@ A list of live sites made with AI models, at [websites.flisk.si](https://website
 
 It lists the 108 live links people posted for OpenAI GPT-6.3 Astra, and 24 for Anthropic Claude Opus 5.6. Filter by model, by kind, by device or to real websites only, search, sort, and pick up to four sites to compare side by side. A filtered view is a link you can share, for example `?made=gpt-6.3-astra&websites=1`. Kinds with five or more sites have their own page, such as [/games/](https://websites.flisk.si/games/): give a kind a `path`, `title` and `about` in `data/catalog.json` ([why](docs/adr/0001-every-kind-of-site-has-its-own-page.md)).
 
-It is made like [cmd.flisk.si](https://cmd.flisk.si): one table, one toolbar, light and dark, and a card per site on a phone.
+It has the look of the Flisk lists, from [listing-template](https://github.com/flisk-sh/listing-template), plus what only this list has: filters, big pictures, a button to play a game on games.flisk.si, and compare ([why](docs/adr/0004-the-look-of-the-listing-template.md)). `src/look.css`, `src/theme.js`, `src/look.js` and `src/fonts/` come from there: change them there, then copy them here. `src/site.css` is ours.
 
 Every page is also in Chinese under [/zh/](https://websites.flisk.si/zh/). English is the default, and nobody is sent to another language by themselves ([why](docs/adr/0002-chinese-under-zh.md)).
 

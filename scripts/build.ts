@@ -85,7 +85,23 @@ const numbers = (locale: string) => ({
 const NUMBERS = { en: numbers(WORDS.en.numbers), zh: numbers(WORDS.zh.numbers) };
 export const host = (url: string) => new URL(url).host.replace(/^www\./, "");
 
-function row(s: Site & { english?: boolean }, c: Catalog, lang: Lang): string {
+const REPO = "https://github.com/flisk-sh/websites";
+const ISSUE = `${REPO}/issues/new`;
+
+// The other lists, in the order of the menu of the listing template. What each is for is in words.ts, in the same order.
+const LISTS = [
+  { name: "Games", site: GAMES_URL },
+  { name: "Skills", site: "https://skills.flisk.si" },
+  { name: "Apps", site: "https://apps.flisk.si" },
+  { name: "Agents", site: "https://agents.flisk.si" },
+  { name: "MCP servers", site: "https://mcps.flisk.si" },
+  { name: "Developer tools", site: "https://roadmap.flisk.si" },
+];
+
+// Most viewed first, the order the page opens with, so the places are right without JavaScript too.
+const ranked = <T extends Site>(sites: T[]): T[] => [...sites].sort((a, b) => (b.views ?? 0) - (a.views ?? 0));
+
+function row(s: Site & { english?: boolean }, c: Catalog, lang: Lang, place: number): string {
   const w = WORDS[lang];
   const { compact, full } = NUMBERS[lang];
   const short = (n: number | null) => (n == null ? "" : compact.format(n));
@@ -103,27 +119,32 @@ function row(s: Site & { english?: boolean }, c: Catalog, lang: Lang): string {
   const kind = c.kinds.find((k) => k.id === s.kind)?.name ?? s.kind;
   const models = s.made_with.map((m) => c.models.find((x) => x.id === m)?.name ?? m).join(", ");
   return `
-<tr id="${esc(s.id)}" data-kind="${esc(s.kind)}" data-site="${s.website ? 1 : 0}" data-mobile="${s.mobile === false ? 0 : 1}" data-made="${esc(s.made_with.join(" "))}" data-views="${s.views ?? 0}" data-likes="${s.likes ?? 0}" data-date="${esc(s.posted)}">
-  <td class="c-site">${prev}<a class="t" href="${esc(open)}" target="_blank" rel="${rel}" data-flisk-event="open_site"${en}>${esc(s.title)}</a><span class="host">${esc(host(s.url))}</span><span class="what"${en}>${esc(s.what)}</span>${s.games ? `<a class="play" href="${GAMES_URL}/play/${esc(s.id)}" target="_blank" rel="noopener" data-flisk-event="play_on_games">▶ ${w.play}</a>` : ""}</td>
-  <td class="c-kind"><span>${esc(kind)}</span>${s.website ? `<span class="tag">${w.website}</span>` : ""}${s.mobile === false ? `<span class="tag" title="${w.desktopOnlyWhy}">${w.desktopOnly}</span>` : ""}</td>
-  <td class="c-made">${esc(models)}</td>
-  <td class="c-by"><a href="${esc(s.post)}" target="_blank" rel="noopener noreferrer" title="${w.postOnX}">${esc(s.author)}</a></td>
-  <td class="c-num" title="${s.views == null ? "" : w.nViews(full.format(s.views))}"><span class="lbl">${w.views} </span>${short(s.views)}</td>
-  <td class="c-num" title="${s.likes == null ? "" : w.nLikes(full.format(s.likes))}"><span class="lbl">${w.likes} </span>${short(s.likes)}</td>
-  <td class="c-date"><time datetime="${esc(s.posted)}">${w.day(s.posted)}</time></td>
-  <td class="c-pick"><label class="pick"><input type="checkbox" value="${esc(s.id)}"><span>${w.compare}</span></label></td>
-</tr>`;
+<li class="row" id="${esc(s.id)}" data-kind="${esc(s.kind)}" data-site="${s.website ? 1 : 0}" data-mobile="${s.mobile === false ? 0 : 1}" data-made="${esc(s.made_with.join(" "))}" data-views="${s.views ?? 0}" data-likes="${s.likes ?? 0}" data-date="${esc(s.posted)}">
+<span class="n">${place}</span>${prev}
+<div class="m"><h3><a class="t" href="${esc(open)}" target="_blank" rel="${rel}" data-flisk-event="open_site"${en}>${esc(s.title)}</a></h3><p class="where"><span class="host">${esc(host(s.url))}</span> &middot; <time datetime="${esc(s.posted)}">${w.day(s.posted)}</time></p>
+<p class="what"${en}>${esc(s.what)}</p>
+<div class="tags">${[
+    s.games ? `<a class="btn p play" href="${GAMES_URL}/play/${esc(s.id)}" target="_blank" rel="noopener" data-flisk-event="play_on_games">▶ ${w.play}</a>` : "",
+    `<span class="keep pill c-kind">${esc(kind)}</span>`,
+    s.website ? `<span class="keep pill ok tag">${w.website}</span>` : "",
+    s.mobile === false ? `<span class="keep pill tag" title="${w.desktopOnlyWhy}">${w.desktopOnly}</span>` : "",
+    `<span class="keep pill c-made">${esc(models)}</span>`,
+    `<a class="pill c-by" href="${esc(s.post)}" target="_blank" rel="noopener noreferrer" title="${w.postOnX}">${esc(s.author)}</a>`,
+    s.likes == null ? "" : `<span class="keep pill" title="${w.nLikes(full.format(s.likes))}"><span aria-hidden="true">♥</span><span class="hidden">${w.likes}</span> ${short(s.likes)}</span>`,
+  ].filter(Boolean).join(" ")}</div></div>
+<div class="end">${s.views == null ? "" : `<span class="g" title="${w.nViews(full.format(s.views))}">${short(s.views)}<small>${w.views}</small></span>`}<label class="pick"><input type="checkbox" value="${esc(s.id)}"><span>${w.compare}</span></label></div>
+</li>`;
 }
 
 function chip(group: string, value: string, label: string, count: number, pressed = false): string {
-  return `<button type="button" class="chip" data-group="${group}" data-value="${esc(value)}" aria-pressed="${pressed}">${esc(label)} <span class="n">${count}</span></button>`;
+  return `<button type="button" class="pill" data-group="${group}" data-value="${esc(value)}" aria-pressed="${pressed}">${esc(label)} <span class="n">${count}</span></button>`;
 }
 
 // Links to the page of each kind. app.js adds the other filters to them, so a choice goes along.
 function kindLinks(all: Site[], c: Catalog, lang: Lang, here?: Kind): string {
   const { base, allKinds } = WORDS[lang];
   const link = (href: string, id: string, label: string, n: number, on: boolean) =>
-    `<a class="chip" href="${href}" data-kind-link="${id}"${on ? ' aria-current="page"' : ""}>${esc(label)} <span class="n">${n}</span></a>`;
+    `<a class="pill" href="${href}" data-kind-link="${id}"${on ? ' aria-current="page"' : ""}>${esc(label)} <span class="n">${n}</span></a>`;
   return (
     link(base, "", allKinds, all.length, !here) +
     c.kinds
@@ -192,87 +213,65 @@ ${alternates(path).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" hr
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a0a0e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script src="/theme.js"></script>
 <link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/look.css" data-flisk-bar-font>
+<link rel="stylesheet" href="/site.css">
 <script src="/app.js" defer></script>
+<script src="/look.js" defer></script>
 <script defer data-domain="websites.flisk.si" src="https://flisk.sh/a.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#main">${w.skip}</a>
+<a class="skip" href="#main">${w.skip}</a>
 <script src="https://flisk.si/assets/bar.js" data-product="Websites" data-icon="/favicon.svg" data-accent="#2563eb" data-text="${w.tagline}" defer></script>
-<header class="site-header">
-  <div class="wrap bar">
-    <a class="brand" href="${w.base}"><img src="/favicon.svg" alt="" width="20" height="20"><span>Websites</span></a>
-    <nav class="nav" aria-label="${w.siteNav}">
-      <a href="#about">${w.about}</a>
-      <a class="nav-extra" href="/sites.json">${w.data}</a>
-      <a class="nav-extra" href="https://github.com/flisk-sh/websites" rel="noopener">GitHub</a>
-      <a id="lang" href="${WORDS[other].base}${path}" hreflang="${other}" lang="${WORDS[other].htmlLang}">${LANG_NAMES[other]}</a>
-      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="${w.themeLabel}">${w.theme}</button>
-    </nav>
-  </div>
-</header>
+<div class="w">
+<nav aria-label="${w.siteNav}"><a class="l" href="${w.base}">Websites</a><div class="nav-links"><a href="${w.base}" aria-current="${here ? "true" : "page"}">Websites</a>${LISTS.map((l) => `<a href="${l.site}">${l.name}</a>`).join("")}<a href="https://ranker.flisk.si">Ranker</a></div>
+<div class="side"><a id="lang" href="${WORDS[other].base}${path}" hreflang="${other}" lang="${WORDS[other].htmlLang}">${LANG_NAMES[other]}</a><button type="button" class="theme" id="theme" aria-label="${w.themeLabel}" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><a class="cta" href="${ISSUE}" rel="noopener">${w.addYours}</a></div></nav>
 
-<main id="main" class="wrap">
-  <div class="intro">
-    <h1>${esc(here?.title ?? w.h1)}</h1>
-    <p>${esc(w.intro(here?.about ?? ""))}</p>
-  </div>
+<main id="main" tabindex="-1">
+<header class="hero"><div class="t"><p class="lbl">Websites &middot; ${w.count(sites.length)}</p>
+<h1>${esc(here?.title ?? w.h1)}</h1>
+<p class="sub">${esc(w.intro(here?.about ?? ""))}</p>
+<form class="srch" role="search"><label class="hidden" for="q">${w.search}</label><input id="q" type="search" autofocus placeholder="${w.searchHint}" autocomplete="off" spellcheck="false"></form></div>
+<canvas id="globe" width="220" height="220" aria-hidden="true"></canvas></header>
 
-  <div class="toolbar" role="search">
-    <label class="sr" for="q">${w.search}</label>
-    <input id="q" type="search" autofocus placeholder="${w.searchHint}" autocomplete="off" spellcheck="false">
-    <label class="sort"><span class="sr">${w.sortBy}</span>
-      <select id="sort">
-        <option value="views">${w.mostViewed}</option>
-        <option value="likes">${w.mostLiked}</option>
-        <option value="date">${w.newest}</option>
-      </select>
-    </label>
-  </div>
+<div class="filters">
+<div class="group" role="group" aria-labelledby="g-made"><span class="lbl" id="g-made">${w.madeWith}</span>${modelChips}</div>
+<div class="group" role="group" aria-labelledby="g-kind"><span class="lbl" id="g-kind">${w.kind}</span>${kindLinks(all, c, lang, here)}${nSites ? chip("site", "1", w.websites, nSites) : ""}${kindChips}</div>
+<div class="group" role="group" aria-labelledby="g-dev"><span class="lbl" id="g-dev">${w.worksOn}</span>${chip("dev", "mobile", w.phone, nMobile)}${chip("dev", "desktop", w.desktop, sites.length)}</div>
+</div>
 
-  <div class="filters">
-    <div class="group" role="group" aria-labelledby="g-made"><span class="glabel" id="g-made">${w.madeWith}</span>${modelChips}</div>
-    <div class="group" role="group" aria-labelledby="g-kind"><span class="glabel" id="g-kind">${w.kind}</span>${kindLinks(all, c, lang, here)}${nSites ? chip("site", "1", w.websites, nSites) : ""}${kindChips}</div>
-    <div class="group" role="group" aria-labelledby="g-dev"><span class="glabel" id="g-dev">${w.worksOn}</span>${chip("dev", "mobile", w.phone, nMobile)}${chip("dev", "desktop", w.desktop, sites.length)}</div>
-  </div>
+<div class="cols"><section class="a" aria-label="${w.aList}">
+<div class="bar"><p class="note" id="count" aria-live="polite">${w.count(sites.length)}</p>
+<div class="pills" role="group" aria-label="${w.sortBy}"><button type="button" class="pill" data-sort="views" aria-pressed="true">${w.mostViewed}</button><button type="button" class="pill" data-sort="likes" aria-pressed="false">${w.mostLiked}</button><button type="button" class="pill" data-sort="date" aria-pressed="false">${w.newest}</button></div></div>
+<ol class="rows" id="rows">${ranked(sites).map((s, i) => row(s, c, lang, i + 1)).join("")}
+</ol>
+<div class="empty" id="empty" hidden><p>${w.noMatch}</p><button type="button" class="btn" id="clear-filters">${w.clearFilters}</button></div>
+</section>
+<aside class="b" aria-label="${w.aboutList}">
+<section class="box"><h2 class="lbl">${w.addYours}</h2><p>${w.addHow}</p>
+<p class="acts"><a class="btn p" href="${ISSUE}" rel="noopener">${w.addSite}</a> <a class="btn" href="#about">${w.howMade}</a></p></section>
+<section class="box blue"><h2 class="lbl">${w.moreLists}</h2><ul>${LISTS.map((l, i) => `<li><a href="${l.site}">${l.name}</a> ${w.lists[i]}</li>`).join("")}</ul></section>
+<section class="box"><h2 class="lbl">${w.data}</h2><p class="acts"><a class="btn" href="/sites.json">sites.json</a> <a class="btn" href="${REPO}" rel="noopener">GitHub</a></p></section>
+</aside></div>
 
-  <p class="count" id="count" aria-live="polite">${w.count(sites.length)}</p>
+<nav class="more" aria-labelledby="more-h"><div><h2 class="lbl" id="more-h">${here ? w.otherKinds : w.lookByKind}</h2>
+<div class="group">${kindLinks(all, c, lang, here)}</div></div></nav>
 
-  <div class="table-wrap">
-    <table class="cat">
-      <thead><tr><th scope="col">${w.site}</th><th scope="col">${w.kind}</th><th scope="col">${w.madeWith}</th><th scope="col">${w.by}</th><th scope="col" class="c-num">${w.views}</th><th scope="col" class="c-num">${w.likes}</th><th scope="col">${w.posted}</th><th scope="col"><span class="sr">${w.compare}</span></th></tr></thead>
-      <tbody id="rows">${sites.map((s) => row(s, c, lang)).join("")}
-      </tbody>
-    </table>
-  </div>
-  <div class="empty" id="empty" hidden>
-    <p>${w.noMatch}</p>
-    <button type="button" class="btn" id="clear-filters">${w.clearFilters}</button>
-  </div>
-
-  <nav class="more" aria-labelledby="more-h">
-    <h2 id="more-h">${here ? w.otherKinds : w.lookByKind}</h2>
-    <div class="group">${kindLinks(all, c, lang, here)}</div>
-  </nav>
-
-  <section class="about" id="about" aria-labelledby="about-h">
-    <h2 id="about-h">${w.aboutList}</h2>
-    <p>${w.about1(modelLink(astra), w.day(astra.released), modelLink(opus), w.day(opus.released))}</p>
-    <p>${w.about2(esc(astra.name), sourceLink, esc(src.licence), w.day(src.counts_read), esc(opus.name), w.day(found.counts_read))}</p>
-    <p>${w.about3("https://github.com/flisk-sh/websites/issues/new", "/sites.json")}</p>
-  </section>
+<section class="about" id="about" aria-labelledby="about-h"><h2 class="lbl" id="about-h">${w.aboutList}</h2>
+<p>${w.about1(modelLink(astra), w.day(astra.released), modelLink(opus), w.day(opus.released))}</p>
+<p>${w.about2(esc(astra.name), sourceLink, esc(src.licence), w.day(src.counts_read), esc(opus.name), w.day(found.counts_read))}</p>
+<p>${w.about3(ISSUE, "/sites.json")}</p></section>
+<p class="legal">${w.footer(esc(src.licence))}</p>
 </main>
+</div>
 
 <div class="tray" id="tray" hidden>
-  <div class="wrap tray-in">
+  <div class="tray-in">
     <span id="tray-n">${w.picked0}</span>
-    <button type="button" class="btn btn-primary" id="open-compare">${w.compare}</button>
+    <button type="button" class="btn p" id="open-compare">${w.compare}</button>
     <button type="button" class="btn" id="clear-picks">${w.clear}</button>
   </div>
 </div>
@@ -285,7 +284,6 @@ ${alternates(path).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" hr
   <div class="dlg-body" id="compare-body"></div>
 </dialog>
 
-<footer class="site-footer"><div class="wrap">${w.footer(esc(src.licence))}</div></footer>
 <script src="https://flisk.si/assets/footer.js" defer></script>
 </body>
 </html>
