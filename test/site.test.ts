@@ -122,7 +122,7 @@ describe("previews and games.flisk.si", () => {
     expect(html).toContain(`src="${esc(g.preview!)}"`);
     expect(html).toContain(`href="https://games.flisk.si/play/${g.id}" target="_blank" rel="noopener" data-flisk-event="play_on_games">▶ Play on games.flisk.si</a>`);
     const other = sites.find((s) => !s.games)!;
-    const row = html.slice(html.indexOf(`<tr id="${other.id}"`), html.indexOf("</tr>", html.indexOf(`<tr id="${other.id}"`)));
+    const row = html.slice(html.indexOf(`<li class="row" id="${other.id}"`), html.indexOf("</li>", html.indexOf(`<li class="row" id="${other.id}"`)));
     expect(row).not.toContain("games.flisk.si/play");
   });
 });
@@ -140,12 +140,12 @@ describe("device filter", () => {
     const off = sites.filter((s) => s.mobile === false);
     expect(off.length).toBeGreaterThan(0);
     for (const s of off) {
-      const row = html.match(new RegExp(`<tr id="${esc(s.id)}"[\\s\\S]*?</tr>`))![0];
+      const row = html.match(new RegExp(`<li class="row" id="${esc(s.id)}"[\\s\\S]*?</li>`))![0];
       expect(row).toContain('data-mobile="0"');
       expect(row).toContain("Desktop only");
     }
     const unknown = sites.find((s) => s.mobile === undefined);
-    if (unknown) expect(html).toMatch(new RegExp(`<tr id="${esc(unknown.id)}"[^>]*data-mobile="1"`));
+    if (unknown) expect(html).toMatch(new RegExp(`<li class="row" id="${esc(unknown.id)}"[^>]*data-mobile="1"`));
   });
 
   test("the checker: touch controls mean phone, keyboard-only games mean desktop", async () => {
@@ -162,7 +162,7 @@ describe("device filter", () => {
 test("every site has its picture, or says that there is none (docs/adr/0003)", () => {
   const html = page(sites, catalog);
   for (const s of sites) {
-    const row = html.match(new RegExp(`<tr id="${esc(s.id)}"[\\s\\S]*?</tr>`))![0];
+    const row = html.match(new RegExp(`<li class="row" id="${esc(s.id)}"[\\s\\S]*?</li>`))![0];
     expect(row).toContain('class="prev"');
     if (!s.preview) expect(row).toContain('<span class="blank">No picture</span>');
     else expect(row).not.toContain('class="blank"');
@@ -183,16 +183,19 @@ test("our own pictures belong to a site, are served from here, and are named in 
 });
 
 test("a click anywhere on a row opens the site, and the other links stay on top", () => {
-  const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
-  expect(css).toContain(".cat tbody tr { position: relative; cursor: pointer; }");
-  expect(css).toContain('.c-site .t::after { content: ""; position: absolute; inset: 0; }');
-  expect(css).toContain(".c-site .prev, .c-site .play, .c-by a, .pick { position: relative; z-index: 1; }");
+  const read = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8");
+  const [look, own] = [read("look.css"), read("site.css")];
+  expect(look).toMatch(/\.row \{ position: relative;/);
+  expect(look).toContain('.row h3 a::after { content: ""; position: absolute; inset: 0; }');
+  // The author, the picture, the play button and the Compare box.
+  expect(look).toMatch(/\.row a\.pill[^{]*\{ position: relative; z-index: 1; \}/);
+  for (const part of [".prev", ".row .btn.play", ".pick"]) expect(own).toContain(`${part} { position: relative; z-index: 1;`);
 });
 
 test("a game on games.flisk.si never links to its own site: title, picture and row all open games.flisk.si", () => {
   const html = page(sites, catalog);
   for (const s of sites.filter((x) => x.games)) {
-    const row = html.match(new RegExp(`<tr id="${esc(s.id)}"[\\s\\S]*?</tr>`))![0];
+    const row = html.match(new RegExp(`<li class="row" id="${esc(s.id)}"[\\s\\S]*?</li>`))![0];
     expect(row).not.toContain(`href="${esc(s.url)}"`);
     expect(row).toContain(`<a class="t" href="https://games.flisk.si/play/${s.id}" target="_blank" rel="noopener" data-flisk-event="open_site">`);
     expect(row).toContain(`<a class="prev" href="https://games.flisk.si/play/${s.id}"`);
@@ -203,7 +206,7 @@ test("a game on games.flisk.si never links to its own site: title, picture and r
 
 describe("typeface", () => {
   const LINK = '<link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">';
-  const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../src/look.css", import.meta.url), "utf8");
 
   test("the list and the 404 page link the Flisk Sans stylesheet, and no other font host is loaded", () => {
     const pages = [page(sites, catalog), readFileSync(new URL("../src/404.html", import.meta.url), "utf8")];
@@ -214,9 +217,9 @@ describe("typeface", () => {
   });
 
   test("the stylesheet puts Flisk Sans first, with headlines at 450", () => {
-    expect(css).toMatch(/--font-body: "Flisk Sans"/);
+    expect(css).toMatch(/--sans: "Flisk Sans"/);
     expect(css).not.toMatch(/Satoshi|JetBrains|DM Sans/);
-    expect(css).toMatch(/h1, h2 \{ font-weight: 450;[^}]*letter-spacing: -0\.016em/);
+    expect(css).toMatch(/h1 \{[^}]*font-weight: 450;[^}]*letter-spacing: -\.016em/);
   });
 
   test("the page says GitHub gets the visitor's IP address for the font", () => {
@@ -226,7 +229,7 @@ describe("typeface", () => {
 
 describe("a page for each kind (docs/adr/0001)", () => {
   const paged = catalog.kinds.filter((k) => k.path);
-  const rows = (html: string) => (html.match(/<tr id="/g) ?? []).length;
+  const rows = (html: string) => (html.match(/<li class="row" id="/g) ?? []).length;
 
   test("it has only the sites of that kind, its own title and its own address", () => {
     expect(paged.length).toBeGreaterThan(3);
@@ -236,14 +239,14 @@ describe("a page for each kind (docs/adr/0001)", () => {
       expect([k.id, n >= 5, rows(html)]).toEqual([k.id, true, n]);
       expect(html).toContain(`<h1>${esc(k.title!)}</h1>`);
       expect(html).toContain(`<link rel="canonical" href="https://websites.flisk.si/${k.path}/">`);
-      expect(html).toContain(`<a class="chip" href="/${k.path}/" data-kind-link="${k.id}" aria-current="page">`);
+      expect(html).toContain(`<a class="pill" href="/${k.path}/" data-kind-link="${k.id}" aria-current="page">`);
       expect(html).not.toContain("—");
     }
   });
 
   test("every page links to every kind and to the whole list", () => {
     for (const html of [page(sites, catalog), ...paged.map((k) => page(sites, catalog, k))]) {
-      for (const p of ["/", ...paged.map((k) => `/${k.path}/`)]) expect(html).toContain(`<a class="chip" href="${p}"`);
+      for (const p of ["/", ...paged.map((k) => `/${k.path}/`)]) expect(html).toContain(`<a class="pill" href="${p}"`);
     }
   });
 
@@ -290,8 +293,8 @@ describe("Chinese (docs/adr/0002)", () => {
   test("the Chinese page has every site, links to Chinese pages, and is marked as Chinese", () => {
     const html = page(sites, catalog, undefined, "zh");
     expect(html).toContain('<html lang="zh-Hans">');
-    for (const s of sites) expect(html).toContain(`<tr id="${esc(s.id)}"`);
-    for (const k of paged) expect(html).toContain(`<a class="chip" href="/zh/${k.path}/"`);
+    for (const s of sites) expect(html).toContain(`<li class="row" id="${esc(s.id)}"`);
+    for (const k of paged) expect(html).toContain(`<a class="pill" href="/zh/${k.path}/"`);
     expect(html).not.toContain("—");
   });
 
