@@ -234,7 +234,7 @@ ${alternates(path).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" hr
 <header class="hero"><div class="t"><p class="lbl">Websites &middot; ${w.count(sites.length)}</p>
 <h1>${esc(here?.title ?? w.h1)}</h1>
 <p class="sub">${esc(w.intro(here?.about ?? ""))}</p>
-<form class="srch" role="search"><label class="hidden" for="q">${w.search}</label><input id="q" type="search" placeholder="${w.searchHint}" autocomplete="off" spellcheck="false"></form></div>
+<form class="srch" role="search"><label class="hidden" for="q">${w.search}</label><input id="q" type="search" autofocus placeholder="${w.searchHint}" autocomplete="off" spellcheck="false"></form></div>
 <canvas id="globe" width="220" height="220" aria-hidden="true"></canvas></header>
 
 <div class="filters">
