@@ -1,7 +1,7 @@
 // The words of the page in every language. A language that is not the default has its own folder (/zh/),
 // and its kinds and sites are translated in data/<lang>.json (docs/adr/0002).
 
-export type Lang = "en" | "zh";
+export type Lang = "en" | "zh" | "de";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const month = (iso: string) => Number(iso.slice(5, 7));
@@ -148,4 +148,77 @@ const zh: typeof en = {
     `Websites 是 Flisk 的一部分。列表数据：${licence}。字体 Flisk Sans 从 GitHub 加载（raw.githubusercontent.com，样式表来自 flisk.si），因此 GitHub 会收到你的 IP 地址。`,
 };
 
-export const WORDS: Record<Lang, typeof en> = { en, zh };
+const MONTHS_DE = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+
+const de: typeof en = {
+  htmlLang: "de",
+  numbers: "de-DE",
+  base: "/de/",
+  day: (iso) => `${date(iso)}. ${MONTHS_DE[month(iso) - 1]}`,
+  docTitle: "Flisk Websites: Websites mit KI-Modellen, nebeneinander",
+  kindDesc: (about, n) => `${about} ${n} in der Liste, mit Autor und wie viele Menschen den Beitrag gesehen haben.`,
+  desc: (n, a, b) => `${n} Live-Websites, die Menschen mit ${a} und ${b} gebaut haben. Nach Modell, Art und Gerät filtern und bis zu vier vergleichen.`,
+  skip: "Zur Liste springen",
+  tagline: "Websites mit KI-Modellen, nebeneinander.",
+  siteNav: "Website-Navigation",
+  about: "Über",
+  data: "Daten",
+  themeLabel: "Helle Farben",
+  h1: "Mit KI-Modellen gebaute Websites",
+  intro: (about) => `${about ? about + " " : ""}Live-Links, die Menschen veröffentlicht haben, mit Autor und wie viele Menschen den Beitrag gesehen haben. Öffne eine Website oder wähle bis zu vier zum Vergleichen.`,
+  search: "Websites durchsuchen",
+  searchHint: "Suche: Spiel, Klavier, Three.js, ein Name",
+  sortBy: "Sortieren nach",
+  mostViewed: "Meist gesehen",
+  mostLiked: "Meist geliked",
+  newest: "Neueste",
+  madeWith: "Gebaut mit",
+  kind: "Art",
+  allKinds: "Alle Arten",
+  websites: "Vollständige Websites",
+  worksOn: "Funktioniert auf",
+  phone: "Handy und Tablet",
+  desktop: "Desktop",
+  count: (n) => `${n} Websites`,
+  site: "Website",
+  by: "Von",
+  views: "Aufrufe",
+  likes: "Likes",
+  nViews: (n) => `${n} Aufrufe`,
+  nLikes: (n) => `${n} Likes`,
+  posted: "Veröffentlicht",
+  compare: "Vergleichen",
+  similar: "Ähnlich",
+  website: "Vollständige Website",
+  desktopOnly: "Nur Desktop",
+  desktopOnlyWhy: "Braucht eine Tastatur oder eine Maus",
+  postOnX: "Der Beitrag auf X",
+  play: "Auf games.flisk.si spielen",
+  noPicture: "Kein Bild",
+  noMatch: "Keine Website passt zu diesen Filtern.",
+  clearFilters: "Filter zurücksetzen",
+  otherKinds: "Weitere Arten",
+  lookByKind: "Nach Art ansehen",
+  aboutList: "Über diese Liste",
+  // HTML: the links are made in build.ts.
+  about1: (astra, astraDay, opus, opusDay) =>
+    `Jede Website stammt aus einem Beitrag auf X, in dem der Autor sagt, welches Modell sie gebaut hat. Den Beitrag verlinken wir neben jeder Website, damit du es prüfen kannst. Die Liste begann mit ${astra}, veröffentlicht am ${astraDay} 2026, und hat jetzt auch ${opus}, veröffentlicht am ${opusDay}.`,
+  about2: (astra, source, licence, astraRead, opus, opusRead) =>
+    `Für ${astra} kommen die Links, Aufrufe und Likes von ${source} (${licence}). Aufrufe und Likes wurden am ${astraRead} auf X gelesen, heute sind die Zahlen also höher. Für ${opus} haben wir auf X gesucht und die Zahlen am ${opusRead} gelesen, dem Tag der Veröffentlichung. Websites mit dem Hinweis „Vollständige Website“ haben eigene Seiten mit Menü, der Rest sind Spiele, Szenen und Demos.`,
+  about3: (issues, json) =>
+    `Eine Website fehlt, oder eine ist nicht mehr da? <a href="${issues}" rel="noopener">Sag es uns auf GitHub</a>. Die ganze Liste darfst du als <a href="${json}">sites.json</a> frei nutzen.`,
+  aList: "Die Liste",
+  addYours: "Deine hinzufügen",
+  addSite: "Deine Website hinzufügen",
+  addHow: "Schick uns den Link deiner Website und den Beitrag, der sagt, welches Modell sie gebaut hat.",
+  howMade: "So entsteht diese Liste",
+  moreLists: "Weitere Listen",
+  lists: ["Im Browser spielen", "Claude eine Aufgabe beibringen", "Apps, die du öffnest und benutzt", "Agenten, die eine Aufgabe erledigen", "Werkzeuge, die Claude nutzen kann", "Entwicklerwerkzeuge vergleichen"],
+  picked0: "0 gewählt",
+  clear: "Leeren",
+  close: "Schließen",
+  footer: (licence) =>
+    `Websites ist Teil von Flisk. Listendaten: ${licence}. Die Schrift Flisk Sans wird von GitHub geladen (raw.githubusercontent.com, ihr Stylesheet von flisk.si), daher erhält GitHub deine IP-Adresse.`,
+};
+
+export const WORDS: Record<Lang, typeof en> = { en, zh, de };
