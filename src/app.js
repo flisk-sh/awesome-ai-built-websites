@@ -5,15 +5,40 @@
 
   var MAX_PICKS = 4;
   // The words this script writes. The page itself is translated when it is built (scripts/words.ts).
-  var ZH = {
-    "Address": "网址", "Kind": "类别", "Works on": "适用设备", "Made with": "所用模型", "By": "作者",
-    "Views": "浏览量", "Likes": "点赞", "Posted": "发布日期", "What it is": "简介",
-    ", website": "，完整网站", ", ": "、",
-    "Desktop only": "仅限电脑", "Phone, tablet and desktop": "手机、平板和电脑", "Not checked": "未检查",
-    "Play on games.flisk.si": "在 games.flisk.si 上玩", "Open site": "打开网站", "Loading...": "正在加载…",
-    "Could not load the list. Check your connection and try again.": "无法加载列表。请检查网络连接后重试。"
+  // The words this script writes, by language. The page itself is translated when it is built (scripts/words.ts).
+  var LANG = document.documentElement.lang.slice(0, 2);
+  var TEXT = {
+    zh: {
+      "Address": "网址", "Kind": "类别", "Works on": "适用设备", "Made with": "所用模型", "By": "作者",
+      "Views": "浏览量", "Likes": "点赞", "Posted": "发布日期", "What it is": "简介",
+      ", website": "，完整网站", ", ": "、",
+      "Desktop only": "仅限电脑", "Phone, tablet and desktop": "手机、平板和电脑", "Not checked": "未检查",
+      "Play on games.flisk.si": "在 games.flisk.si 上玩", "Open site": "打开网站", "Loading...": "正在加载…",
+      "Could not load the list. Check your connection and try again.": "无法加载列表。请检查网络连接后重试。"
+    },
+    de: {
+      "Address": "Adresse", "Kind": "Art", "Works on": "Funktioniert auf", "Made with": "Gebaut mit", "By": "Von",
+      "Views": "Aufrufe", "Likes": "Likes", "Posted": "Veröffentlicht", "What it is": "Was es ist",
+      ", website": ", vollständige Website",
+      "Desktop only": "Nur Desktop", "Phone, tablet and desktop": "Handy, Tablet und Desktop", "Not checked": "Nicht geprüft",
+      "Play on games.flisk.si": "Auf games.flisk.si spielen", "Open site": "Website öffnen", "Loading...": "Lädt …",
+      "Could not load the list. Check your connection and try again.": "Die Liste konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+    }
   };
-  var zh = document.documentElement.lang.slice(0, 2) === "zh";
+  var WORDS = TEXT[LANG] || {};
+  var LOCALE = { zh: "zh-CN", de: "de-DE" }[LANG] || "en";
+  // The count line and the tray, written per language.
+  var COUNT = {
+    zh: function (n, all) { return n === all ? all + " 个网站" : "共 " + all + " 个网站，显示 " + n + " 个"; },
+    de: function (n, all) { return n === all ? all + " Websites" : n + " von " + all + " Websites"; },
+    en: function (n, all) { return n === all ? all + " sites" : n + " of " + all + " sites"; }
+  };
+  var PICKED = {
+    zh: function (n) { return "已选 " + n + " 个" + (n === 1 ? "，请再选一个" : n >= MAX_PICKS ? "（已达上限）" : ""); },
+    de: function (n) { return n === 1 ? "1 gewählt, noch eine wählen" : n + " gewählt" + (n >= MAX_PICKS ? " (Höchstzahl)" : ""); },
+    en: function (n) { return n === 1 ? "1 picked, pick one more" : n + " picked" + (n >= MAX_PICKS ? " (most)" : ""); }
+  };
+  function t(s) { return WORDS[s] || s; }
   function t(s) { return (zh && ZH[s]) || s; }
   var tbody = document.getElementById("rows");
   if (!tbody) return;
@@ -36,7 +61,7 @@
   var chips = Array.prototype.slice.call(document.querySelectorAll("button[data-group]"));
   var kindLinks = Array.prototype.slice.call(document.querySelectorAll("[data-kind-link]"));
   var own = document.querySelector("[data-kind-link][aria-current]");
-  var langLink = document.getElementById("lang");
+  var langLinks = Array.prototype.slice.call(document.querySelectorAll("[data-lang-link]"));
   var ownKind = own ? own.dataset.kindLink : "";
 
   var state = { q: "", made: [], kind: "", site: false, dev: "", sort: "views", pick: [] };
@@ -74,12 +99,10 @@
     var s = p.toString();
     history.replaceState(null, "", s ? "?" + s : location.pathname);
     // The other language keeps the view, but not the search: its words are in this language.
-    if (langLink) {
-      p.delete("q");
-      var toLang = p.toString();
-      langLink.href = langLink.pathname + (toLang ? "?" + toLang : "");
-      if (state.q) p.set("q", state.q);
-    }
+    p.delete("q");
+    var toLang = p.toString();
+    langLinks.forEach(function (a) { a.href = a.pathname + (toLang ? "?" + toLang : ""); });
+    if (state.q) p.set("q", state.q);
     // Another page keeps the other filters. Picks go along to the whole list, which has every row, and to no other kind.
     p.delete("kind");
     var toAll = p.toString();
@@ -130,9 +153,7 @@
     // The last rows open their box of similar sites upwards. Which rows are last changes with every search, filter and order.
     var seen = sorted.filter(function (tr) { return !tr.hidden; });
     sorted.forEach(function (tr) { tr.classList.toggle("up", seen.indexOf(tr) >= Math.max(3, seen.length - 3)); });
-    count.textContent = zh
-      ? (shown === rows.length ? rows.length + " 个网站" : "共 " + rows.length + " 个网站，显示 " + shown + " 个")
-      : (shown === rows.length ? rows.length + " sites" : shown + " of " + rows.length + " sites");
+    count.textContent = (COUNT[LANG] || COUNT.en)(shown, rows.length);
     empty.hidden = shown > 0;
     tbody.hidden = shown === 0;
 
@@ -164,10 +185,8 @@
       box.disabled = !on && state.pick.length >= MAX_PICKS;
     });
     tray.hidden = state.pick.length === 0;
-    if (zh) trayN.textContent = "已选 " + state.pick.length + " 个" + (state.pick.length === 1 ? "，请再选一个" : state.pick.length >= MAX_PICKS ? "（已达上限）" : "");
-    else trayN.textContent = state.pick.length === 1
-      ? "1 picked, pick one more"
-      : state.pick.length + " picked" + (state.pick.length >= MAX_PICKS ? " (most)" : "");
+    trayN.textContent = (PICKED[LANG] || PICKED.en)(state.pick.length);
+
     document.getElementById("open-compare").disabled = state.pick.length < 2;
   }
 
@@ -234,7 +253,7 @@
     return el("a", { href: href, target: "_blank", rel: "noopener noreferrer" }, text);
   }
 
-  var nf = new Intl.NumberFormat(zh ? "zh-CN" : "en");
+  var nf = new Intl.NumberFormat(LOCALE);
 
   function renderCompare(d) {
     var picked = state.pick.map(function (id) {

@@ -59,14 +59,18 @@ export function load(): { sites: Site[]; catalog: Catalog } {
   };
 }
 
-const zh: Translation = JSON.parse(readFileSync(root + "data/zh.json", "utf8"));
+const translations: Partial<Record<Lang, Translation>> = {
+  zh: JSON.parse(readFileSync(root + "data/zh.json", "utf8")),
+  de: JSON.parse(readFileSync(root + "data/de.json", "utf8")),
+};
 
 // The list in another language. Ids, links and numbers stay the same.
 export function translate(sites: Site[], c: Catalog, lang: Lang): { sites: (Site & { english?: boolean })[]; catalog: Catalog } {
   if (lang === "en") return { sites, catalog: c };
+  const t = translations[lang]!;
   return {
-    sites: sites.map((s) => (zh.sites[s.id] ? { ...s, ...zh.sites[s.id] } : { ...s, english: true })),
-    catalog: { ...c, kinds: c.kinds.map((k) => ({ ...k, ...zh.kinds[k.id] })) },
+    sites: sites.map((s) => (t.sites[s.id] ? { ...s, ...t.sites[s.id] } : { ...s, english: true })),
+    catalog: { ...c, kinds: c.kinds.map((k) => ({ ...k, ...t.kinds[k.id] })) },
   };
 }
 
@@ -108,7 +112,7 @@ const numbers = (locale: string) => ({
   compact: new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }),
   full: new Intl.NumberFormat(locale),
 });
-const NUMBERS = { en: numbers(WORDS.en.numbers), zh: numbers(WORDS.zh.numbers) };
+const NUMBERS: Record<Lang, ReturnType<typeof numbers>> = { en: numbers(WORDS.en.numbers), zh: numbers(WORDS.zh.numbers), de: numbers(WORDS.de.numbers) };
 export const host = (url: string) => new URL(url).host.replace(/^www\./, "");
 
 const REPO = "https://github.com/flisk-sh/awesome-ai-built-websites";
@@ -182,14 +186,13 @@ function kindLinks(all: Site[], c: Catalog, lang: Lang, here?: Kind): string {
   );
 }
 
-const LANG_NAMES: Record<Lang, string> = { en: "English", zh: "中文" };
+const LANG_NAMES: Record<Lang, string> = { en: "English", zh: "中文", de: "Deutsch" };
 
 // Every language of one page, for search engines. English is the default.
 function alternates(path: string): { hreflang: string; href: string }[] {
   const en = SITE_URL + WORDS.en.base + path;
   return [
-    { hreflang: "en", href: en },
-    { hreflang: "zh", href: SITE_URL + WORDS.zh.base + path },
+    ...(Object.keys(WORDS) as Lang[]).map((l) => ({ hreflang: l, href: SITE_URL + WORDS[l].base + path })),
     { hreflang: "x-default", href: en },
   ];
 }
@@ -200,7 +203,7 @@ export function page(allSites: Site[], c0: Catalog, kind?: Kind, lang: Lang = "e
   const { sites: all, catalog: c } = translate(allSites, c0, lang);
   const here = kind && c.kinds.find((k) => k.id === kind.id);
   const path = here ? `${here.path}/` : "";
-  const other: Lang = lang === "en" ? "zh" : "en";
+  const others = (Object.keys(WORDS) as Lang[]).filter((l) => l !== lang);
   const alike = alikeOf(allSites);
   const inThisLanguage = new Map(all.map((s) => [s.id, s]));
   const sites = here ? all.filter((s) => s.kind === here.id) : all;
@@ -259,7 +262,7 @@ ${alternates(path).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" hr
 <script src="https://flisk.si/assets/bar.js" data-product="Websites" data-icon="/favicon.svg" data-accent="#2563eb" data-text="${w.tagline}" defer></script>
 <div class="w">
 <nav aria-label="${w.siteNav}"><a class="l" href="${w.base}">Websites</a><div class="nav-links"><a href="${w.base}" aria-current="${here ? "true" : "page"}">Websites</a>${LISTS.map((l) => `<a href="${l.site}">${l.name}</a>`).join("")}<a href="https://ranker.flisk.si">Ranker</a></div>
-<div class="side"><a id="lang" href="${WORDS[other].base}${path}" hreflang="${other}" lang="${WORDS[other].htmlLang}">${LANG_NAMES[other]}</a><button type="button" class="theme" id="theme" aria-label="${w.themeLabel}" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><a class="cta" href="${ISSUE}" rel="noopener">${w.addYours}</a></div></nav>
+<div class="side">${others.map((o) => `<a class="lang" data-lang-link="${o}" href="${WORDS[o].base}${path}" hreflang="${o}" lang="${WORDS[o].htmlLang}">${LANG_NAMES[o]}</a>`).join("")}<button type="button" class="theme" id="theme" aria-label="${w.themeLabel}" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><a class="cta" href="${ISSUE}" rel="noopener">${w.addYours}</a></div></nav>
 
 <main id="main" tabindex="-1">
 <header class="hero"><div class="t"><p class="lbl">Websites &middot; ${w.count(sites.length)}</p>
@@ -351,8 +354,8 @@ export function build(out = root + "dist/", rules?: Rules): void {
     out + "llms.txt",
     `# Websites\n\n> ${sites.length} live sites made with AI models, each with its author's post, views and likes.\n\n- Data as JSON: ${SITE_URL}/sites.json\n- Description of the data, OpenAPI 3.1: ${SITE_URL}/openapi.json\n- In Chinese: ${SITE_URL}/zh/\n- Source list: ${catalog.sources[0].url} (${catalog.sources[0].licence})\n${kindPages.map((k) => `- ${k.name}: ${SITE_URL}/${k.path}/\n`).join("")}- Claude Opus 5.6 sites come from posts on X, linked next to each site.\n`,
   );
-  const missing = sites.filter((s) => !zh.sites[s.id]).length;
-  console.log(`built ${sites.length} sites into ${out}${missing ? `, ${missing} not yet in Chinese (data/zh.json)` : ""}`);
+  const gaps = (Object.keys(translations) as Lang[]).map((l) => `${sites.filter((s) => !translations[l]!.sites[s.id]).length} not yet in data/${l}.json`);
+  console.log(`built ${sites.length} sites into ${out}${gaps.some((g) => !g.startsWith("0 ")) ? ", " + gaps.join(", ") : ""}`);
 }
 
 if (import.meta.main) build(undefined, await readRules());

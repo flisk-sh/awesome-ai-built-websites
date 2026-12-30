@@ -289,8 +289,9 @@ describe("Chinese (docs/adr/0002)", () => {
         expect(html).toContain(`<link rel="alternate" hreflang="zh" href="https://websites.flisk.si/zh/${p}">`);
         expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="https://websites.flisk.si/${p}">`);
       }
-      expect(page(sites, catalog, k)).toContain(`<a id="lang" href="/zh/${p}"`);
-      expect(page(sites, catalog, k, "zh")).toContain(`<a id="lang" href="/${p}"`);
+      expect(page(sites, catalog, k)).toContain(`data-lang-link="zh" href="/zh/${p}"`);
+      expect(page(sites, catalog, k, "zh")).toContain(`data-lang-link="en" href="/${p}"`);
+      expect(page(sites, catalog, k, "de")).toContain(`data-lang-link="en" href="/${p}"`);
     }
   });
 
@@ -357,5 +358,51 @@ describe("similar sites and READMEs (docs/adr/0005)", () => {
     expect(repoOf("https://someone.github.io/")).toBe("someone/someone.github.io");
     expect(repoOf("https://someone.github.io/index.html")).toBe("someone/someone.github.io");
     expect(repoOf("https://example.com/thing")).toBe("");
+  });
+});
+
+describe("German (docs/adr/0006)", () => {
+  const de = JSON.parse(readFileSync(new URL("../data/de.json", import.meta.url), "utf8"));
+  const paged = catalog.kinds.filter((k) => k.path);
+
+  test("every page names itself in German, with the German hreflang and English as the default", () => {
+    for (const k of [undefined, ...paged]) {
+      const p = k ? `${k.path}/` : "";
+      const html = page(sites, catalog, k, "de");
+      expect(html).toContain('<html lang="de">');
+      expect(html).toContain(`<link rel="canonical" href="https://websites.flisk.si/de/${p}">`);
+      expect(html).toContain(`<link rel="alternate" hreflang="de" href="https://websites.flisk.si/de/${p}">`);
+      expect(html).toContain(`<link rel="alternate" hreflang="en" href="https://websites.flisk.si/${p}">`);
+      expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="https://websites.flisk.si/${p}">`);
+      expect(html).not.toContain("—");
+    }
+  });
+
+  test("the German page has every site, and the English page links to it", () => {
+    const html = page(sites, catalog, undefined, "de");
+    for (const s of sites) expect(html).toContain(`<li class="row" id="${esc(s.id)}"`);
+    expect(page(sites, catalog)).toContain('data-lang-link="de" href="/de/"');
+  });
+
+  test("every translated site and kind is in German, with no em-dashes", () => {
+    const ids = new Set(sites.map((s) => s.id));
+    for (const [id, t] of Object.entries<{ title: string; what: string }>(de.sites)) {
+      expect([id, ids.has(id), t.title.includes("—") || t.what.includes("—")]).toEqual([id, true, false]);
+    }
+    for (const k of catalog.kinds) expect(de.kinds[k.id]?.name).toBeTruthy();
+  });
+
+  test("the build writes the German pages, their 404 page and their sitemap entries", () => {
+    const out = mkdtempSync(join(tmpdir(), "websites-")) + "/";
+    try {
+      build(out);
+      for (const p of ["", ...paged.map((k) => `${k.path}/`)]) {
+        expect(readFileSync(`${out}de/${p}index.html`, "utf8")).toContain('lang="de"');
+        expect(readFileSync(out + "sitemap.xml", "utf8")).toContain(`<loc>https://websites.flisk.si/de/${p}</loc>`);
+      }
+      expect(readFileSync(out + "de/404.html", "utf8")).toContain('href="/de/"');
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
   });
 });
