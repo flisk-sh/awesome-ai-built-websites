@@ -7,6 +7,7 @@
 
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { allowed, readRules, type Rules } from "./gate";
+import { similar } from "./similar.mjs";
 import { type Lang, WORDS } from "./words";
 
 export type Site = {
@@ -69,6 +70,31 @@ export function translate(sites: Site[], c: Catalog, lang: Lang): { sites: (Site
   };
 }
 
+// 'owner/name' for a site served by GitHub Pages, else "". Any other address does not say where its code is.
+export function repoOf(url: string): string {
+  const { hostname, pathname } = new URL(url);
+  const owner = /^([a-z0-9-]+)\.github\.io$/i.exec(hostname)?.[1];
+  if (!owner) return "";
+  const name = pathname.split("/")[1] || "";
+  return `${owner}/${/^[\w.-]+$/.test(name) && !/\.html?$/i.test(name) ? name : hostname}`;
+}
+
+// Up to three ids like each site: alike by the words of the English title and text, then the same kind, the most liked first.
+export function alikeOf(sites: Site[]): Map<string, string[]> {
+  const entries = sites.map((s) => ({ id: s.id, name: s.title, text: s.what, group: s.kind, stars: s.likes ?? 0 }));
+  const find = similar(entries);
+  return new Map(entries.map((e) => [e.id, find(e).map((o: { id: string }) => o.id)]));
+}
+
+const openAt = (s: Site) => (s.games ? `${GAMES_URL}/play/${s.id}` : s.url);
+
+// Shown by CSS while the pointer or the keyboard rests on the row.
+function beside(others: Site[], lang: Lang): string {
+  if (!others.length) return "";
+  const links = others.map((o) => `<a href="${esc(openAt(o))}" target="_blank" rel="${o.games ? "noopener" : "noopener noreferrer"}" data-flisk-event="open_site"><span><b>${esc(o.title)}</b>${o.likes == null ? "" : `<small>♥ ${NUMBERS[lang].compact.format(o.likes)}</small>`}</span><span>${esc(o.what)}</span></a>`);
+  return `\n<div class="sim"><p class="lbl">${WORDS[lang].similar}</p>${links.join("")}</div>`;
+}
+
 export function esc(s: string): string {
   return s
     .replace(/&/g, "&amp;")
@@ -101,7 +127,7 @@ const LISTS = [
 // Most viewed first, the order the page opens with, so the places are right without JavaScript too.
 const ranked = <T extends Site>(sites: T[]): T[] => [...sites].sort((a, b) => (b.views ?? 0) - (a.views ?? 0));
 
-function row(s: Site & { english?: boolean }, c: Catalog, lang: Lang, place: number): string {
+function row(s: Site & { english?: boolean }, c: Catalog, lang: Lang, place: number, others: Site[]): string {
   const w = WORDS[lang];
   const { compact, full } = NUMBERS[lang];
   const short = (n: number | null) => (n == null ? "" : compact.format(n));
@@ -109,7 +135,8 @@ function row(s: Site & { english?: boolean }, c: Catalog, lang: Lang, place: num
   const en = s.english ? ' lang="en"' : "";
   // A game listed on games.flisk.si is opened there, never on its own site: the title, the picture and a
   // click anywhere on the row all go to its games.flisk.si page. games.flisk.si keeps the referrer.
-  const open = s.games ? `${GAMES_URL}/play/${s.id}` : s.url;
+  const open = openAt(s);
+  const repo = repoOf(s.url);
   const rel = s.games ? "noopener" : "noopener noreferrer";
   const prev = `<a class="prev" href="${esc(open)}" target="_blank" rel="${rel}" data-flisk-event="open_site" tabindex="-1" aria-hidden="true">${
     s.preview
@@ -130,9 +157,10 @@ function row(s: Site & { english?: boolean }, c: Catalog, lang: Lang, place: num
     s.mobile === false ? `<span class="keep pill tag" title="${w.desktopOnlyWhy}">${w.desktopOnly}</span>` : "",
     `<span class="keep pill c-made">${esc(models)}</span>`,
     `<a class="pill c-by" href="${esc(s.post)}" target="_blank" rel="noopener noreferrer" title="${w.postOnX}">${esc(s.author)}</a>`,
+    repo ? `<button type="button" class="pill readme" data-repo="${esc(repo)}" data-name="${esc(s.title)}" hidden>README</button>` : "",
     s.likes == null ? "" : `<span class="keep pill" title="${w.nLikes(full.format(s.likes))}"><span aria-hidden="true">♥</span><span class="hidden">${w.likes}</span> ${short(s.likes)}</span>`,
   ].filter(Boolean).join(" ")}</div></div>
-<div class="end">${s.views == null ? "" : `<span class="g" title="${w.nViews(full.format(s.views))}">${short(s.views)}<small>${w.views}</small></span>`}<label class="pick"><input type="checkbox" value="${esc(s.id)}"><span>${w.compare}</span></label></div>
+<div class="end">${s.views == null ? "" : `<span class="g" title="${w.nViews(full.format(s.views))}">${short(s.views)}<small>${w.views}</small></span>`}<label class="pick"><input type="checkbox" value="${esc(s.id)}"><span>${w.compare}</span></label></div>${beside(others, lang)}
 </li>`;
 }
 
@@ -173,6 +201,8 @@ export function page(allSites: Site[], c0: Catalog, kind?: Kind, lang: Lang = "e
   const here = kind && c.kinds.find((k) => k.id === kind.id);
   const path = here ? `${here.path}/` : "";
   const other: Lang = lang === "en" ? "zh" : "en";
+  const alike = alikeOf(allSites);
+  const inThisLanguage = new Map(all.map((s) => [s.id, s]));
   const sites = here ? all.filter((s) => s.kind === here.id) : all;
   const src = c.sources[0];
   const [astra, opus] = c.models;
@@ -220,6 +250,7 @@ ${alternates(path).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" hr
 <link rel="stylesheet" href="/look.css" data-flisk-bar-font>
 <link rel="stylesheet" href="/site.css">
 <script src="/app.js" defer></script>
+<script src="/readme.js" defer></script>
 <script src="/look.js" defer></script>
 <script defer data-domain="websites.flisk.si" src="https://flisk.sh/a.js"></script>
 </head>
@@ -246,7 +277,7 @@ ${alternates(path).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" hr
 <div class="cols"><section class="a" aria-label="${w.aList}">
 <div class="bar"><p class="note" id="count" aria-live="polite">${w.count(sites.length)}</p>
 <div class="pills" role="group" aria-label="${w.sortBy}"><button type="button" class="pill" data-sort="views" aria-pressed="true">${w.mostViewed}</button><button type="button" class="pill" data-sort="likes" aria-pressed="false">${w.mostLiked}</button><button type="button" class="pill" data-sort="date" aria-pressed="false">${w.newest}</button></div></div>
-<ol class="rows" id="rows">${ranked(sites).map((s, i) => row(s, c, lang, i + 1)).join("")}
+<ol class="rows" id="rows">${ranked(sites).map((s, i) => row(s, c, lang, i + 1, alike.get(s.id)!.map((id) => inThisLanguage.get(id)!))).join("")}
 </ol>
 <div class="empty" id="empty" hidden><p>${w.noMatch}</p><button type="button" class="btn" id="clear-filters">${w.clearFilters}</button></div>
 </section>
