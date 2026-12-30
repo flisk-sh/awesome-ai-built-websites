@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build, esc, load, page } from "../scripts/build";
+import { alikeOf, build, esc, load, page, repoOf } from "../scripts/build";
 
 const { sites, catalog } = load();
 
@@ -339,4 +339,23 @@ test("the front page names Flisk and has a share image of 1200x630, in both lang
   }
   const png = readFileSync(new URL("../src/og.png", import.meta.url));
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});
+
+describe("similar sites and READMEs (docs/adr/0005)", () => {
+  test("each row offers at most three other sites, never itself", () => {
+    const alike = alikeOf(sites);
+    for (const s of sites) {
+      const ids = alike.get(s.id)!;
+      expect(ids.length).toBeLessThanOrEqual(3);
+      expect(ids).not.toContain(s.id);
+    }
+    expect(page(sites, catalog)).toContain('<div class="sim">');
+  });
+
+  test("only a site on GitHub Pages names a repository", () => {
+    expect(repoOf("https://someone.github.io/thing/")).toBe("someone/thing");
+    expect(repoOf("https://someone.github.io/")).toBe("someone/someone.github.io");
+    expect(repoOf("https://someone.github.io/index.html")).toBe("someone/someone.github.io");
+    expect(repoOf("https://example.com/thing")).toBe("");
+  });
 });

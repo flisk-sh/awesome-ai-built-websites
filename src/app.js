@@ -127,6 +127,9 @@
       frag.appendChild(tr);
     });
     tbody.appendChild(frag);
+    // The last rows open their box of similar sites upwards. Which rows are last changes with every search, filter and order.
+    var seen = sorted.filter(function (tr) { return !tr.hidden; });
+    sorted.forEach(function (tr) { tr.classList.toggle("up", seen.indexOf(tr) >= Math.max(3, seen.length - 3)); });
     count.textContent = zh
       ? (shown === rows.length ? rows.length + " 个网站" : "共 " + rows.length + " 个网站，显示 " + shown + " 个")
       : (shown === rows.length ? rows.length + " sites" : shown + " of " + rows.length + " sites");
