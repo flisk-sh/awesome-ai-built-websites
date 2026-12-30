@@ -62,6 +62,7 @@ export function load(): { sites: Site[]; catalog: Catalog } {
 const translations: Partial<Record<Lang, Translation>> = {
   zh: JSON.parse(readFileSync(root + "data/zh.json", "utf8")),
   de: JSON.parse(readFileSync(root + "data/de.json", "utf8")),
+  ko: JSON.parse(readFileSync(root + "data/ko.json", "utf8")),
 };
 
 // The list in another language. Ids, links and numbers stay the same.
@@ -112,7 +113,7 @@ const numbers = (locale: string) => ({
   compact: new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }),
   full: new Intl.NumberFormat(locale),
 });
-const NUMBERS: Record<Lang, ReturnType<typeof numbers>> = { en: numbers(WORDS.en.numbers), zh: numbers(WORDS.zh.numbers), de: numbers(WORDS.de.numbers) };
+const NUMBERS: Record<Lang, ReturnType<typeof numbers>> = { en: numbers(WORDS.en.numbers), zh: numbers(WORDS.zh.numbers), de: numbers(WORDS.de.numbers), ko: numbers(WORDS.ko.numbers) };
 export const host = (url: string) => new URL(url).host.replace(/^www\./, "");
 
 const REPO = "https://github.com/flisk-sh/awesome-ai-built-websites";
@@ -186,7 +187,7 @@ function kindLinks(all: Site[], c: Catalog, lang: Lang, here?: Kind): string {
   );
 }
 
-const LANG_NAMES: Record<Lang, string> = { en: "English", zh: "中文", de: "Deutsch" };
+const LANG_NAMES: Record<Lang, string> = { en: "English", zh: "中文", de: "Deutsch", ko: "한국어" };
 
 // Every language of one page, for search engines. English is the default.
 function alternates(path: string): { hreflang: string; href: string }[] {
