@@ -6,7 +6,7 @@ It lists the 108 live links people posted for OpenAI GPT-6.3 Astra, and 24 for A
 
 It has the look of the Flisk lists, from [listing-template](https://github.com/flisk-sh/listing-template), plus what only this list has: filters, big pictures, a button to play a game on games.flisk.si, and compare ([why](docs/adr/0004-the-look-of-the-listing-template.md)). `src/look.css`, `src/theme.js`, `src/look.js` and `src/fonts/` come from there: change them there, then copy them here. `src/site.css` is ours.
 
-Every page is also in Chinese under [/zh/](https://websites.flisk.si/zh/) and in German under [/de/](https://websites.flisk.si/de/). English is the default, and nobody is sent to another language by themselves ([why](docs/adr/0002-chinese-under-zh.md), [German](docs/adr/0006-german-under-de.md)).
+Every page is also in Chinese under [/zh/](https://websites.flisk.si/zh/), in German under [/de/](https://websites.flisk.si/de/) and in Korean under [/ko/](https://websites.flisk.si/ko/). English is the default, and nobody is sent to another language by themselves ([why](docs/adr/0002-chinese-under-zh.md), [German](docs/adr/0006-german-under-de.md), [Korean](docs/adr/0007-korean-under-ko.md)).
 
 ## Data
 
@@ -16,6 +16,7 @@ Every page is also in Chinese under [/zh/](https://websites.flisk.si/zh/) and in
 | `data/catalog.json` | The models, the kinds and the source lists, with their licences |
 | `data/zh.json` | The kinds, and the `title` and `what` of each site by `id`, in Simplified Chinese |
 | `data/de.json` | The same as `data/zh.json`, in German |
+| `data/ko.json` | The same as `data/zh.json`, in Korean |
 
 The links, views and likes come from [flowith-ai/awesome-gpt-6.3-astra](https://github.com/flowith-ai/awesome-gpt-6.3-astra) (CC0). Views and likes were read from X on 2026-12-14. The Claude Opus 5.6 sites were found by searching X on 2026-12-21, its release day, and their numbers were read that day. Cover pictures are not copied: they belong to the people who posted them. A row shows the site's own share picture, loaded from its site, and where that is missing or broken, a picture we took of the site ([why](docs/adr/0003-our-own-pictures-of-sites.md)).
 
@@ -34,7 +35,7 @@ bun scripts/check-mobile.ts --all    # every site again
 
 It marks a game or 3D scene desktop only when it reads the keyboard and has no touch controls. If it guesses wrong, set `mobile` by hand and add `"mobile_by_hand": true`, and the check leaves that site alone.
 
-To add a site by hand, add an object to `data/sites.json` with a link to the post where the author names the model. Add its Chinese `title` and `what` to `data/zh.json`, and its German ones to `data/de.json`, under the same `id`; until then those pages show the English, and the build says how many are missing. When you change an English text, change the Chinese too. The other words of the page are in `scripts/words.ts`, and those of the script in `src/app.js`.
+To add a site by hand, add an object to `data/sites.json` with a link to the post where the author names the model. Add its Chinese `title` and `what` to `data/zh.json`, its German ones to `data/de.json` and its Korean ones to `data/ko.json`, under the same `id`; until then those pages show the English, and the build says how many are missing. When you change an English text, change the Chinese too. The other words of the page are in `scripts/words.ts`, and those of the script in `src/app.js`.
 
 Where a new site has no share picture, take one (it opens the site in a browser), look at it, and commit it:
 

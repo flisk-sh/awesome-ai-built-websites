@@ -1,7 +1,7 @@
 // The words of the page in every language. A language that is not the default has its own folder (/zh/),
 // and its kinds and sites are translated in data/<lang>.json (docs/adr/0002).
 
-export type Lang = "en" | "zh" | "de";
+export type Lang = "en" | "zh" | "de" | "ko";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const month = (iso: string) => Number(iso.slice(5, 7));
@@ -221,4 +221,75 @@ const de: typeof en = {
     `Websites ist Teil von Flisk. Listendaten: ${licence}. Die Schrift Flisk Sans wird von GitHub geladen (raw.githubusercontent.com, ihr Stylesheet von flisk.si), daher erhält GitHub deine IP-Adresse.`,
 };
 
-export const WORDS: Record<Lang, typeof en> = { en, zh, de };
+const ko: typeof en = {
+  htmlLang: "ko",
+  numbers: "ko-KR",
+  base: "/ko/",
+  day: (iso) => `${month(iso)}월 ${date(iso)}일`,
+  docTitle: "Flisk Websites: AI 모델로 만든 웹사이트를 나란히",
+  kindDesc: (about, n) => `${about} 목록에 ${n}개가 있어요. 작성자와 게시글을 본 사람 수도 함께 나와요.`,
+  desc: (n, a, b) => `사람들이 ${a}, ${b}로 만든 라이브 웹사이트 ${n}개예요. 모델, 종류, 기기로 거르고 최대 네 개까지 비교할 수 있어요.`,
+  skip: "목록으로 건너뛰기",
+  tagline: "AI 모델로 만든 웹사이트를 나란히 비교하세요.",
+  siteNav: "사이트 메뉴",
+  about: "소개",
+  data: "데이터",
+  themeLabel: "밝은 색",
+  h1: "AI 모델로 만든 웹사이트",
+  intro: (about) => `${about ? about + " " : ""}사람들이 올린 라이브 링크와 작성자, 게시글을 본 사람 수를 함께 보여 줘요. 사이트를 열거나 최대 네 개를 골라 비교해 보세요.`,
+  search: "웹사이트 검색",
+  searchHint: "검색: 게임, 피아노, Three.js, 이름",
+  sortBy: "정렬 기준",
+  mostViewed: "조회수 순",
+  mostLiked: "좋아요 순",
+  newest: "최신순",
+  madeWith: "사용한 모델",
+  kind: "종류",
+  allKinds: "전체 종류",
+  websites: "완전한 웹사이트",
+  worksOn: "사용 기기",
+  phone: "휴대폰과 태블릿",
+  desktop: "데스크톱",
+  count: (n) => `${n}개 웹사이트`,
+  site: "웹사이트",
+  by: "작성자",
+  views: "조회수",
+  likes: "좋아요",
+  nViews: (n) => `조회 ${n}회`,
+  nLikes: (n) => `좋아요 ${n}개`,
+  posted: "게시일",
+  compare: "비교",
+  similar: "비슷한 작품",
+  website: "완전한 웹사이트",
+  desktopOnly: "데스크톱 전용",
+  desktopOnlyWhy: "키보드나 마우스가 필요해요",
+  postOnX: "X의 원본 게시글",
+  play: "games.flisk.si에서 플레이",
+  noPicture: "사진 없음",
+  noMatch: "이 필터에 맞는 웹사이트가 없어요.",
+  clearFilters: "필터 지우기",
+  otherKinds: "다른 종류",
+  lookByKind: "종류별로 보기",
+  aboutList: "이 목록에 대하여",
+  // HTML: the links are made in build.ts.
+  about1: (astra, astraDay, opus, opusDay) =>
+    `각 웹사이트는 작성자가 어떤 모델로 만들었는지 밝힌 X의 게시글에서 왔어요. 확인할 수 있도록 모든 웹사이트 옆에 게시글 링크를 붙였어요. 이 목록은 2026년 ${astraDay}에 공개된 ${astra}로 시작했고, 지금은 ${opusDay}에 공개된 ${opus}도 포함해요.`,
+  about2: (astra, source, licence, astraRead, opus, opusRead) =>
+    `${astra}의 링크, 조회수, 좋아요는 ${source}(${licence})에서 가져왔어요. 조회수와 좋아요는 ${astraRead}에 X에서 읽었으므로 지금은 더 높아요. ${opus}는 출시일인 ${opusRead}에 X를 검색해 수치를 읽었어요. "완전한 웹사이트"로 표시된 곳은 메뉴가 있는 자체 페이지가 있고, 나머지는 게임, 장면, 데모예요.`,
+  about3: (issues, json) =>
+    `웹사이트가 빠졌나요, 아니면 사라졌나요? <a href="${issues}" rel="noopener">GitHub에서 알려 주세요</a>. 전체 목록은 <a href="${json}">sites.json</a>으로 자유롭게 쓸 수 있어요.`,
+  aList: "목록",
+  addYours: "내 것 추가",
+  addSite: "내 웹사이트 추가",
+  addHow: "웹사이트 링크와 어떤 모델로 만들었는지 밝힌 게시글 링크를 보내 주세요.",
+  howMade: "이 목록은 어떻게 만들어졌나요",
+  moreLists: "다른 목록",
+  lists: ["브라우저에서 즐기기", "Claude에게 일 가르치기", "열어서 쓰는 앱", "일을 끝내는 에이전트", "Claude가 쓸 수 있는 도구", "개발자 도구 비교"],
+  picked0: "0개 선택됨",
+  clear: "지우기",
+  close: "닫기",
+  footer: (licence) =>
+    `Websites는 Flisk의 일부예요. 목록 데이터: ${licence}. Flisk Sans 글꼴은 GitHub(raw.githubusercontent.com)에서 불러오고 스타일시트는 flisk.si에서 불러와요. 그래서 GitHub은 방문자의 IP 주소를 받아요.`,
+};
+
+export const WORDS: Record<Lang, typeof en> = { en, zh, de, ko };

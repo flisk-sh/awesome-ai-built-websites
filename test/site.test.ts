@@ -406,3 +406,49 @@ describe("German (docs/adr/0006)", () => {
     }
   });
 });
+
+describe("Korean (docs/adr/0007)", () => {
+  const ko = JSON.parse(readFileSync(new URL("../data/ko.json", import.meta.url), "utf8"));
+  const paged = catalog.kinds.filter((k) => k.path);
+
+  test("every page names itself in Korean, with the Korean hreflang and English as the default", () => {
+    for (const k of [undefined, ...paged]) {
+      const p = k ? `${k.path}/` : "";
+      const html = page(sites, catalog, k, "ko");
+      expect(html).toContain('<html lang="ko">');
+      expect(html).toContain(`<link rel="canonical" href="https://websites.flisk.si/ko/${p}">`);
+      expect(html).toContain(`<link rel="alternate" hreflang="ko" href="https://websites.flisk.si/ko/${p}">`);
+      expect(html).toContain(`<link rel="alternate" hreflang="en" href="https://websites.flisk.si/${p}">`);
+      expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="https://websites.flisk.si/${p}">`);
+      expect(html).not.toContain("—");
+    }
+  });
+
+  test("the Korean page has every site, and the English page links to it", () => {
+    const html = page(sites, catalog, undefined, "ko");
+    for (const s of sites) expect(html).toContain(`<li class="row" id="${esc(s.id)}"`);
+    expect(page(sites, catalog)).toContain('data-lang-link="ko" href="/ko/"');
+  });
+
+  test("every translated site and kind is in German, with no em-dashes", () => {
+    const ids = new Set(sites.map((s) => s.id));
+    for (const [id, t] of Object.entries<{ title: string; what: string }>(ko.sites)) {
+      expect([id, ids.has(id), t.title.includes("—") || t.what.includes("—")]).toEqual([id, true, false]);
+    }
+    for (const k of catalog.kinds) expect(ko.kinds[k.id]?.name).toBeTruthy();
+  });
+
+  test("the build writes the Korean pages, their 404 page and their sitemap entries", () => {
+    const out = mkdtempSync(join(tmpdir(), "websites-")) + "/";
+    try {
+      build(out);
+      for (const p of ["", ...paged.map((k) => `${k.path}/`)]) {
+        expect(readFileSync(`${out}ko/${p}index.html`, "utf8")).toContain('lang="ko"');
+        expect(readFileSync(out + "sitemap.xml", "utf8")).toContain(`<loc>https://websites.flisk.si/ko/${p}</loc>`);
+      }
+      expect(readFileSync(out + "ko/404.html", "utf8")).toContain('href="/ko/"');
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+});

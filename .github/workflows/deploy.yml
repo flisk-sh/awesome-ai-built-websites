@@ -26,6 +26,7 @@ jobs:
         / 200 Sites made with AI models
         /zh/ 200 zh-Hans
         /de/ 200 Mit KI-Modellen gebaute Websites
+        /ko/ 200 AI 모델로 만든 웹사이트
         /sites.json 200 gpt-6.3-astra
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

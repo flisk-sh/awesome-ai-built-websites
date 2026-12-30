@@ -23,19 +23,29 @@
       "Desktop only": "Nur Desktop", "Phone, tablet and desktop": "Handy, Tablet und Desktop", "Not checked": "Nicht geprüft",
       "Play on games.flisk.si": "Auf games.flisk.si spielen", "Open site": "Website öffnen", "Loading...": "Lädt …",
       "Could not load the list. Check your connection and try again.": "Die Liste konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+    },
+    ko: {
+      "Address": "주소", "Kind": "종류", "Works on": "사용 기기", "Made with": "사용한 모델", "By": "작성자",
+      "Views": "조회수", "Likes": "좋아요", "Posted": "게시일", "What it is": "내용",
+      ", website": ", 완전한 웹사이트", ", ": ", ",
+      "Desktop only": "데스크톱 전용", "Phone, tablet and desktop": "휴대폰, 태블릿, 데스크톱", "Not checked": "확인 안 함",
+      "Play on games.flisk.si": "games.flisk.si에서 플레이", "Open site": "사이트 열기", "Loading...": "불러오는 중…",
+      "Could not load the list. Check your connection and try again.": "목록을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요."
     }
   };
   var WORDS = TEXT[LANG] || {};
-  var LOCALE = { zh: "zh-CN", de: "de-DE" }[LANG] || "en";
+  var LOCALE = { zh: "zh-CN", de: "de-DE", ko: "ko-KR" }[LANG] || "en";
   // The count line and the tray, written per language.
   var COUNT = {
     zh: function (n, all) { return n === all ? all + " 个网站" : "共 " + all + " 个网站，显示 " + n + " 个"; },
     de: function (n, all) { return n === all ? all + " Websites" : n + " von " + all + " Websites"; },
+    ko: function (n, all) { return n === all ? all + "개 웹사이트" : "총 " + all + "개 중 " + n + "개 표시"; },
     en: function (n, all) { return n === all ? all + " sites" : n + " of " + all + " sites"; }
   };
   var PICKED = {
     zh: function (n) { return "已选 " + n + " 个" + (n === 1 ? "，请再选一个" : n >= MAX_PICKS ? "（已达上限）" : ""); },
     de: function (n) { return n === 1 ? "1 gewählt, noch eine wählen" : n + " gewählt" + (n >= MAX_PICKS ? " (Höchstzahl)" : ""); },
+    ko: function (n) { return n + "개 선택됨" + (n === 1 ? ", 하나 더 고르세요" : n >= MAX_PICKS ? " (최대)" : ""); },
     en: function (n) { return n === 1 ? "1 picked, pick one more" : n + " picked" + (n >= MAX_PICKS ? " (most)" : ""); }
   };
   function t(s) { return WORDS[s] || s; }
