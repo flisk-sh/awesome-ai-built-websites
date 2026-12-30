@@ -85,7 +85,7 @@ const numbers = (locale: string) => ({
 const NUMBERS = { en: numbers(WORDS.en.numbers), zh: numbers(WORDS.zh.numbers) };
 export const host = (url: string) => new URL(url).host.replace(/^www\./, "");
 
-const REPO = "https://github.com/flisk-sh/websites";
+const REPO = "https://github.com/flisk-sh/awesome-ai-built-websites";
 const ISSUE = `${REPO}/issues/new`;
 
 // The other lists, in the order of the menu of the listing template. What each is for is in words.ts, in the same order.
