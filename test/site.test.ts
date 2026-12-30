@@ -80,6 +80,10 @@ describe("page", () => {
     expect(html).toContain('src="https://flisk.si/assets/footer.js"');
   });
 
+  test("adding a site opens an issue in this repository under its current name", () => {
+    expect(html).toContain("https://github.com/flisk-sh/awesome-ai-built-websites/issues/new");
+  });
+
   test("text from the list is escaped", () => {
     expect(esc(`<img src=x onerror="a">`)).toBe("&lt;img src=x onerror=&quot;a&quot;&gt;");
   });
