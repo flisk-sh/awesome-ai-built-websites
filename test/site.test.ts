@@ -412,3 +412,9 @@ for (const { code, name, adr, file } of [
     });
   });
 }
+
+test("the whole list has the hidden band for the daily finds, a kind page does not", () => {
+  const { catalog } = load();
+  expect(page(sites, catalog)).toContain('<section class="finds" id="finds" hidden');
+  expect(page(sites, catalog, catalog.kinds.find((k) => k.path))).not.toContain('id="finds"');
+});

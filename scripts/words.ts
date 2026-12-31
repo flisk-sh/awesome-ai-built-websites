@@ -62,6 +62,11 @@ const en = {
     `Each site comes from a post on X where its author says which model built it. We link the post next to every site, so you can check it. The list started with ${astra}, released on ${astraDay}, 2026, and now also has ${opus}, released on ${opusDay}.`,
   about2: (astra: string, source: string, licence: string, astraRead: string, opus: string, opusRead: string) =>
     `For ${astra}, the links, views and likes come from ${source} (${licence}). Views and likes were read from X on ${astraRead}, so today's numbers are higher. For ${opus}, we searched X and read the numbers on ${opusRead}, the day of its release. Sites marked Website have their own pages with a menu, the rest are games, scenes and demos.`,
+  trendMade: "Found today, made with AI",
+  trendCool: "Very cool this month",
+  trendNote: "Scanned every day by Flisk Ranker. Nobody here has opened these yet, and the model is what the maker says.",
+  trendSays: "The maker says: {m}",
+  trendTalk: "Discussion",
   about3: (issues: string, json: string) =>
     `Missing a site, or one is gone? <a href="${issues}" rel="noopener">Tell us on GitHub</a>. The whole list is free to reuse as <a href="${json}">sites.json</a>.`,
   aList: "The list",
@@ -132,6 +137,11 @@ const zh: typeof en = {
     `每个网站都来自 X 上的一条帖子，作者在帖子中说明了使用的模型。我们在每个网站旁边附上原帖链接，方便你核实。这份列表最初收录 2026年${astraDay}发布的 ${astra}，现在也收录${opusDay}发布的 ${opus}。`,
   about2: (astra, source, licence, astraRead, opus, opusRead) =>
     `${astra} 的链接、浏览量和点赞数来自 ${source}（${licence}）。浏览量和点赞数于${astraRead}从 X 读取，所以现在的数字会更高。${opus} 的网站由我们在 X 上搜索得到，数字于${opusRead}（即发布当天）读取。标有“完整网站”的有自己的多个页面和菜单，其余是游戏、场景和演示。`,
+  trendMade: "今日发现：AI 制作",
+  trendCool: "本月很酷",
+  trendNote: "由 Flisk Ranker 每天扫描。我们还没有打开过这些网站，使用的模型以作者的说法为准。",
+  trendSays: "作者称使用 {m}",
+  trendTalk: "讨论",
   about3: (issues, json) =>
     `有遗漏的网站，或者有网站打不开了？<a href="${issues}" rel="noopener">在 GitHub 上告诉我们</a>。整份列表可以自由使用：<a href="${json}">sites.json</a>。`,
   aList: "列表",
@@ -205,6 +215,11 @@ const de: typeof en = {
     `Jede Website stammt aus einem Beitrag auf X, in dem der Autor sagt, welches Modell sie gebaut hat. Den Beitrag verlinken wir neben jeder Website, damit du es prüfen kannst. Die Liste begann mit ${astra}, veröffentlicht am ${astraDay} 2026, und hat jetzt auch ${opus}, veröffentlicht am ${opusDay}.`,
   about2: (astra, source, licence, astraRead, opus, opusRead) =>
     `Für ${astra} kommen die Links, Aufrufe und Likes von ${source} (${licence}). Aufrufe und Likes wurden am ${astraRead} auf X gelesen, heute sind die Zahlen also höher. Für ${opus} haben wir auf X gesucht und die Zahlen am ${opusRead} gelesen, dem Tag der Veröffentlichung. Websites mit dem Hinweis „Vollständige Website“ haben eigene Seiten mit Menü, der Rest sind Spiele, Szenen und Demos.`,
+  trendMade: "Heute gefunden, mit KI gebaut",
+  trendCool: "Diesen Monat richtig gut",
+  trendNote: "Jeden Tag von Flisk Ranker gesucht. Wir haben diese Seiten noch nicht geöffnet, und das Modell ist die Angabe der Macher.",
+  trendSays: "Laut Macher: {m}",
+  trendTalk: "Diskussion",
   about3: (issues, json) =>
     `Eine Website fehlt, oder eine ist nicht mehr da? <a href="${issues}" rel="noopener">Sag es uns auf GitHub</a>. Die ganze Liste darfst du als <a href="${json}">sites.json</a> frei nutzen.`,
   aList: "Die Liste",
@@ -276,6 +291,11 @@ const ko: typeof en = {
     `각 웹사이트는 작성자가 어떤 모델로 만들었는지 밝힌 X의 게시글에서 왔어요. 확인할 수 있도록 모든 웹사이트 옆에 게시글 링크를 붙였어요. 이 목록은 2026년 ${astraDay}에 공개된 ${astra}로 시작했고, 지금은 ${opusDay}에 공개된 ${opus}도 포함해요.`,
   about2: (astra, source, licence, astraRead, opus, opusRead) =>
     `${astra}의 링크, 조회수, 좋아요는 ${source}(${licence})에서 가져왔어요. 조회수와 좋아요는 ${astraRead}에 X에서 읽었으므로 지금은 더 높아요. ${opus}는 출시일인 ${opusRead}에 X를 검색해 수치를 읽었어요. "완전한 웹사이트"로 표시된 곳은 메뉴가 있는 자체 페이지가 있고, 나머지는 게임, 장면, 데모예요.`,
+  trendMade: "오늘 발견: AI로 만든 사이트",
+  trendCool: "이달의 멋진 사이트",
+  trendNote: "Flisk Ranker가 매일 찾습니다. 아직 저희가 열어 보지 않았으며, 모델은 제작자의 설명입니다.",
+  trendSays: "제작자 설명: {m}",
+  trendTalk: "토론",
   about3: (issues, json) =>
     `웹사이트가 빠졌나요, 아니면 사라졌나요? <a href="${issues}" rel="noopener">GitHub에서 알려 주세요</a>. 전체 목록은 <a href="${json}">sites.json</a>으로 자유롭게 쓸 수 있어요.`,
   aList: "목록",
