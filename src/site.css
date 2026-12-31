@@ -79,3 +79,16 @@ dialog::backdrop { background: rgba(0, 0, 0, .65); }
   .cmp th[scope="row"] { width: 5.5rem; }
   .cmp :is(td, thead th:not(:first-child)) { width: 15rem; }
 }
+
+/* What Ranker's daily scan found (docs/adr/0008) */
+.finds { padding: 18px 0 4px; }
+.finds h2.lbl { margin: 14px 0 10px; }
+.finds ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.finds li { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; padding: 10px; border: 1px solid var(--edge); border-radius: 14px; background: var(--box); }
+.finds .go { display: grid; gap: 6px; color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
+.finds .go > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--soft); font-size: 13px; }
+.finds .shot { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 9px; overflow: hidden; background: linear-gradient(135deg, #2563eb55, #9333ea55); font-size: 34px; font-weight: 600; }
+.finds .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.finds .talk { color: var(--faint); font: 400 12px var(--mono); }
+@media (max-width: 900px) { .finds ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .finds ul { grid-template-columns: minmax(0, 1fr); } }

@@ -198,6 +198,13 @@ function alternates(path: string): { hreflang: string; href: string }[] {
   ];
 }
 
+// What Flisk Ranker's daily scan found (docs/adr/0008). src/finds.js fills it; with no answer it stays hidden.
+const trends = (w: (typeof WORDS)[Lang]) => `<section class="finds" id="finds" hidden data-says="${esc(w.trendSays)}" data-talk="${esc(w.trendTalk)}">
+<div data-list="items" hidden><h2 class="lbl">${w.trendMade}</h2><ul></ul></div>
+<div data-list="more" hidden><h2 class="lbl">${w.trendCool}</h2><ul></ul></div>
+<p class="note">${w.trendNote}</p>
+</section>`;
+
 // The whole list, or the page of one kind, in one language.
 export function page(allSites: Site[], c0: Catalog, kind?: Kind, lang: Lang = "en"): string {
   const w = WORDS[lang];
@@ -255,6 +262,7 @@ ${alternates(path).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" hr
 <link rel="stylesheet" href="/site.css">
 <script src="/app.js" defer></script>
 <script src="/readme.js" defer></script>
+<script src="/finds.js" defer></script>
 <script src="/look.js" defer></script>
 <script defer data-domain="websites.flisk.si" src="https://flisk.sh/a.js"></script>
 </head>
@@ -272,6 +280,7 @@ ${alternates(path).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" hr
 <form class="srch" role="search"><label class="hidden" for="q">${w.search}</label><input id="q" type="search" autofocus placeholder="${w.searchHint}" autocomplete="off" spellcheck="false"></form></div>
 <canvas id="globe" width="220" height="220" aria-hidden="true"></canvas></header>
 
+${here ? "" : trends(w)}
 <div class="filters">
 <div class="group" role="group" aria-labelledby="g-made"><span class="lbl" id="g-made">${w.madeWith}</span>${modelChips}</div>
 <div class="group" role="group" aria-labelledby="g-kind"><span class="lbl" id="g-kind">${w.kind}</span>${kindLinks(all, c, lang, here)}${nSites ? chip("site", "1", w.websites, nSites) : ""}${kindChips}</div>
