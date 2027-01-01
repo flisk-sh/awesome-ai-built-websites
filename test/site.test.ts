@@ -163,13 +163,13 @@ describe("device filter", () => {
   });
 });
 
-test("every site has its picture, or says that there is none (docs/adr/0003)", () => {
+test("every site has a picture, its own or the stand-in (docs/adr/0003)", () => {
   const html = page(sites, catalog);
   for (const s of sites) {
     const row = html.match(new RegExp(`<li class="row" id="${esc(s.id)}"[\\s\\S]*?</li>`))![0];
     expect(row).toContain('class="prev"');
-    if (!s.preview) expect(row).toContain('<span class="blank">No picture</span>');
-    else expect(row).not.toContain('class="blank"');
+    expect(row).toMatch(/<img src="[^"]+"/);
+    expect(row).toContain(`data-stand-in="https://ranker.flisk.si/preview/site-${esc(s.id)}.jpg"`);
   }
 });
 

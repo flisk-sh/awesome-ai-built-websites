@@ -52,6 +52,9 @@ export const GAMES_URL = "https://games.flisk.si";
 // Our own picture of the site, where its own share picture is missing or does not load (docs/adr/0003).
 export const shot = (id: string) => (existsSync(`${root}src/shots/${id}.jpg`) ? `${SITE_URL}/shots/${id}.jpg` : undefined);
 
+// Where neither is there, or the picture stops loading, Flisk Ranker's daily screenshot stands in (its ADR 0014).
+export const standIn = (id: string) => `https://ranker.flisk.si/preview/site-${id}.jpg`;
+
 export function load(): { sites: Site[]; catalog: Catalog } {
   return {
     sites: (JSON.parse(readFileSync(root + "data/sites.json", "utf8")) as Site[]).map((s) => ({ ...s, preview: shot(s.id) ?? s.preview })),
@@ -144,9 +147,7 @@ function row(s: Site & { english?: boolean }, c: Catalog, lang: Lang, place: num
   const repo = repoOf(s.url);
   const rel = s.games ? "noopener" : "noopener noreferrer";
   const prev = `<a class="prev" href="${esc(open)}" target="_blank" rel="${rel}" data-flisk-event="open_site" tabindex="-1" aria-hidden="true">${
-    s.preview
-      ? `<img src="${esc(s.preview.replace(`${SITE_URL}/shots/`, "/shots/"))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="128" height="72">`
-      : `<span class="blank">${w.noPicture}</span>`
+    `<span class="blank">${w.noPicture}</span><img src="${esc(s.preview?.replace(`${SITE_URL}/shots/`, "/shots/") ?? standIn(s.id))}" data-stand-in="${esc(standIn(s.id))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="128" height="72">`
   }</a>`;
   const kind = c.kinds.find((k) => k.id === s.kind)?.name ?? s.kind;
   const models = s.made_with.map((m) => c.models.find((x) => x.id === m)?.name ?? m).join(", ");

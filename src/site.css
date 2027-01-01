@@ -20,7 +20,8 @@ a.pill[aria-current], :is(a, button).pill:is([aria-current], [aria-pressed="true
 .row { align-items: flex-start; }
 .row > .n { padding-top: 2px; }
 .prev { position: relative; z-index: 1; flex: none; width: 128px; aspect-ratio: 16 / 9; border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; background: var(--box); }
-.prev img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.prev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.prev img[hidden] { display: none; }
 .prev .blank { display: grid; place-items: center; height: 100%; color: var(--faint); font-size: 12px; }
 .row .where { margin: 0; color: var(--faint); font: 400 12px/1.5 var(--mono); }
 .row .what { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
