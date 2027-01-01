@@ -18,3 +18,5 @@ Status: Proposed (2026-12-28).
 - A picture does not follow the site when it changes. Delete the file and run the script again.
 - The repository holds the pictures, about 30 KB each.
 - To take down a picture on request, delete the file.
+
+Added 2027-01-01: a row with no picture, or one that stops loading, shows Flisk Ranker's daily screenshot (`https://ranker.flisk.si/preview/site-<id>.jpg`), because the owner called a missing preview a very big bug.

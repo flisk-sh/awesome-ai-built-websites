@@ -4,6 +4,14 @@
   "use strict";
 
   var MAX_PICKS = 4;
+
+  // A picture that does not load gives way to its stand-in, and that one to the words under it.
+  function standIn(img) {
+    var next = img.getAttribute("data-stand-in");
+    if (img.getAttribute("src") !== next) img.src = next; else img.hidden = true;
+  }
+  document.addEventListener("error", function (e) { if (e.target.getAttribute && e.target.getAttribute("data-stand-in")) standIn(e.target); }, true);
+  Array.prototype.forEach.call(document.querySelectorAll("img[data-stand-in]"), function (img) { if (img.complete && img.getAttribute("src") && !img.naturalWidth && img.loading !== "lazy") standIn(img); });
   // The words this script writes. The page itself is translated when it is built (scripts/words.ts).
   // The words this script writes, by language. The page itself is translated when it is built (scripts/words.ts).
   var LANG = document.documentElement.lang.slice(0, 2);
